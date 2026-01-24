@@ -3,6 +3,7 @@ pub mod credentials;
 pub mod icon;
 pub mod platform;
 pub mod positioner;
+pub mod usage;
 
 // Learn more about Tauri commands at https://tauri.app/develop/calling-rust/
 #[tauri::command]
