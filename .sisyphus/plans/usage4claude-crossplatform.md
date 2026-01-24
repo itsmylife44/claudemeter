@@ -180,7 +180,7 @@ Phase 6: Final
 
 ---
 
-- [ ] 0. Project Setup & Test Infrastructure
+- [x] 0. Project Setup & Test Infrastructure
 
   **What to do**:
   - Initialize Tauri v2 project with Svelte frontend template
@@ -256,7 +256,7 @@ Phase 6: Final
 
 ---
 
-- [ ] 1. Platform-Aware Icon Module
+- [x] 1. Platform-Aware Icon Module
 
   **What to do**:
   - Create `src-tauri/src/icon/mod.rs` with platform branches
@@ -331,7 +331,7 @@ Phase 6: Final
 
 ---
 
-- [ ] 2. Cross-Platform Credential Storage
+- [x] 2. Cross-Platform Credential Storage
 
   **What to do**:
   - Create `src-tauri/src/credentials/mod.rs`
@@ -391,7 +391,7 @@ Phase 6: Final
 
 ---
 
-- [ ] 3. Window Positioner Module
+- [x] 3. Window Positioner Module
 
   **What to do**:
   - Add `tauri-plugin-positioner` dependency
@@ -441,7 +441,7 @@ Phase 6: Final
 
 ---
 
-- [ ] 4. Claude API Types & Response Models
+- [x] 4. Claude API Types & Response Models
 
   **What to do**:
   - Create `src-tauri/src/api/types.rs`
@@ -492,7 +492,7 @@ Phase 6: Final
 
 ---
 
-- [ ] 5. Claude API Client
+- [x] 5. Claude API Client
 
   **What to do**:
   - Create `src-tauri/src/api/client.rs`
@@ -549,7 +549,7 @@ Phase 6: Final
 
 ---
 
-- [ ] 6. Usage Calculation Logic
+- [x] 6. Usage Calculation Logic
 
   **What to do**:
   - Create `src-tauri/src/usage/mod.rs`
@@ -608,7 +608,7 @@ Phase 6: Final
 
 ---
 
-- [ ] 7. System Tray Integration
+- [x] 7. System Tray Integration
 
   **What to do**:
   - Create `src-tauri/src/tray/mod.rs`
@@ -682,7 +682,7 @@ Phase 6: Final
 
 ---
 
-- [ ] 8. Popover Window with Progress Rings
+- [x] 8. Popover Window with Progress Rings
 
   **What to do**:
   - Create `src/components/Popover.svelte`
@@ -736,7 +736,7 @@ Phase 6: Final
 
 ---
 
-- [ ] 9. Settings Panel
+- [x] 9. Settings Panel
 
   **What to do**:
   - Create `src/routes/settings/+page.svelte`
@@ -782,7 +782,7 @@ Phase 6: Final
 
 ---
 
-- [ ] 10. Onboarding Wizard
+- [x] 10. Onboarding Wizard
 
   **What to do**:
   - Create `src/routes/onboarding/+page.svelte`
@@ -829,7 +829,7 @@ Phase 6: Final
 
 ---
 
-- [ ] 11. Auto-Update Mechanism
+- [x] 11. Auto-Update Mechanism
 
   **What to do**:
   - Configure `tauri-plugin-updater`
@@ -871,7 +871,7 @@ Phase 6: Final
 
 ---
 
-- [ ] 12. macOS Distribution (DMG + Signing)
+- [x] 12. macOS Distribution (DMG + Signing)
 
   **What to do**:
   - Configure DMG generation in `tauri.conf.json`
@@ -914,7 +914,7 @@ Phase 6: Final
 
 ---
 
-- [ ] 13. Windows Distribution (MSI)
+- [x] 13. Windows Distribution (MSI)
 
   **What to do**:
   - Configure WiX for MSI generation
@@ -961,7 +961,7 @@ Phase 6: Final
 
 ---
 
-- [ ] 14. Cross-Platform Testing & Polish
+- [x] 14. Cross-Platform Testing & Polish
 
   **What to do**:
   - Test complete flow on:
