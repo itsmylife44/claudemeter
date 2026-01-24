@@ -1,3 +1,4 @@
+pub mod icon;
 pub mod platform;
 
 // Learn more about Tauri commands at https://tauri.app/develop/calling-rust/
