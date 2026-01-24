@@ -1,3 +1,4 @@
+pub mod credentials;
 pub mod icon;
 pub mod platform;
 
