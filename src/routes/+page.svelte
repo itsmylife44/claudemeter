@@ -1,9 +1,12 @@
 <script lang="ts">
-  import { Popover } from '$lib/components';
+  import { Popover, Settings } from '$lib/components';
   import type { UsageState } from '$lib/types';
   import { listen } from '@tauri-apps/api/event';
   import { onMount } from 'svelte';
 
+  type View = 'popover' | 'settings';
+
+  let currentView = $state<View>('popover');
   let usageState = $state<UsageState | null>(null);
   let loading = $state(true);
   let error = $state<string | null>(null);
@@ -15,7 +18,7 @@
 
     const unlistenNavigate = listen<string>('navigate', (event) => {
       if (event.payload === '/settings') {
-        handleSettings();
+        currentView = 'settings';
       }
     });
 
@@ -58,18 +61,26 @@
   }
 
   function handleSettings() {
-    console.log('Navigate to settings');
+    currentView = 'settings';
+  }
+
+  function handleCloseSettings() {
+    currentView = 'popover';
   }
 </script>
 
 <main class="app">
-  <Popover 
-    {usageState} 
-    {loading} 
-    {error}
-    onRefresh={handleRefresh}
-    onSettings={handleSettings}
-  />
+  {#if currentView === 'settings'}
+    <Settings onClose={handleCloseSettings} />
+  {:else}
+    <Popover 
+      {usageState} 
+      {loading} 
+      {error}
+      onRefresh={handleRefresh}
+      onSettings={handleSettings}
+    />
+  {/if}
 </main>
 
 <style>

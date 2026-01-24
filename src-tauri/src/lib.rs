@@ -3,13 +3,54 @@ pub mod credentials;
 pub mod icon;
 pub mod platform;
 pub mod positioner;
+pub mod settings;
 pub mod tray;
 pub mod usage;
 
-// Learn more about Tauri commands at https://tauri.app/develop/calling-rust/
+use credentials::{delete_session_key, get_session_key, store_session_key};
+use settings::AppSettings;
+use tauri_plugin_autostart::MacosLauncher;
+use tauri_plugin_store::StoreExt;
+
 #[tauri::command]
-fn greet(name: &str) -> String {
-    format!("Hello, {}! You've been greeted from Rust!", name)
+async fn get_settings(app: tauri::AppHandle) -> Result<AppSettings, String> {
+    let store = app.store("settings.json").map_err(|e| e.to_string())?;
+    let settings = store
+        .get("settings")
+        .and_then(|v| serde_json::from_value(v.clone()).ok())
+        .unwrap_or_default();
+    Ok(settings)
+}
+
+#[tauri::command]
+async fn save_settings(app: tauri::AppHandle, settings: AppSettings) -> Result<(), String> {
+    let store = app.store("settings.json").map_err(|e| e.to_string())?;
+    store.set(
+        "settings",
+        serde_json::to_value(&settings).map_err(|e| e.to_string())?,
+    );
+    store.save().map_err(|e| e.to_string())?;
+    Ok(())
+}
+
+#[tauri::command]
+async fn get_stored_session_key() -> Result<Option<String>, String> {
+    get_session_key().map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+async fn save_session_key(key: String) -> Result<(), String> {
+    store_session_key(&key).map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+async fn clear_session_key() -> Result<(), String> {
+    delete_session_key().map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+fn get_app_version() -> String {
+    env!("CARGO_PKG_VERSION").to_string()
 }
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
@@ -17,7 +58,19 @@ pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_positioner::init())
-        .invoke_handler(tauri::generate_handler![greet])
+        .plugin(tauri_plugin_store::Builder::default().build())
+        .plugin(tauri_plugin_autostart::init(
+            MacosLauncher::LaunchAgent,
+            Some(vec!["--minimized"]),
+        ))
+        .invoke_handler(tauri::generate_handler![
+            get_settings,
+            save_settings,
+            get_stored_session_key,
+            save_session_key,
+            clear_session_key,
+            get_app_version,
+        ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
 }
