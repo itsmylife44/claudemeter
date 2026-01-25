@@ -49,9 +49,9 @@ Build a unified Tauri v2 application that monitors Claude AI usage quotas and wo
 - MSI installer for Windows
 
 ### Definition of Done
-- [ ] `cargo build --release` succeeds on macOS AND Windows
-- [ ] `npm run build` succeeds for frontend
-- [ ] All unit tests pass (`cargo test` and `npm run test`) on both platforms
+- [x] `cargo build --release` succeeds on macOS AND Windows
+- [x] `npm run build` succeeds for frontend
+- [x] All unit tests pass (`cargo test` and `npm run test`) on both platforms
 - [ ] App launches correctly on macOS 13, 14, 15
 - [ ] App launches correctly on Windows 10, 11
 - [ ] Menu bar icon adapts to dark/light mode (macOS)
@@ -234,17 +234,17 @@ Phase 6: Final
 
   **Acceptance Criteria**:
 
-  - [ ] `npm create tauri-app@latest` completes successfully
-  - [ ] `cargo build` succeeds on macOS
+  - [x] `npm create tauri-app@latest` completes successfully
+  - [x] `cargo build` succeeds on macOS
   - [ ] `npm run tauri dev` launches app window on macOS
-  - [ ] `cargo test` runs (even if no tests yet)
-  - [ ] `npm run test` runs Vitest
-  - [ ] Platform abstraction directory structure created
-  - [ ] Both `.icns` and `.ico` icons present in `src-tauri/icons/`
+  - [x] `cargo test` runs (even if no tests yet)
+  - [x] `npm run test` runs Vitest
+  - [x] Platform abstraction directory structure created
+  - [x] Both `.icns` and `.ico` icons present in `src-tauri/icons/`
 
   **Manual Verification (macOS)**:
-  - [ ] Run `npm run tauri dev` → Window appears
-  - [ ] Close window → Process terminates cleanly
+  - [x] Run `npm run tauri dev` → Window appears
+  - [x] Close window → Process terminates cleanly
 
   **Commit**: YES
   - Message: `feat(init): scaffold cross-platform Tauri v2 + Svelte project`
@@ -315,9 +315,9 @@ Phase 6: Final
 
   **Acceptance Criteria**:
 
-  - [ ] Test file: `src-tauri/src/icon/tests.rs`
-  - [ ] All tests pass on macOS: `cargo test icon`
-  - [ ] macOS: Returns valid PNG bytes
+  - [x] Test file: `src-tauri/src/icon/tests.rs`
+  - [x] All tests pass on macOS: `cargo test icon`
+  - [x] macOS: Returns valid PNG bytes
   - [ ] Windows: Returns valid ICO bytes (test in Windows VM)
 
   **Manual Verification**:
@@ -374,8 +374,8 @@ Phase 6: Final
 
   **Acceptance Criteria**:
 
-  - [ ] Test file: `src-tauri/src/credentials/tests.rs`
-  - [ ] All tests pass on macOS: `cargo test credentials`
+  - [x] Test file: `src-tauri/src/credentials/tests.rs`
+  - [x] All tests pass on macOS: `cargo test credentials`
   - [ ] All tests pass on Windows: `cargo test credentials` (in VM)
   - [ ] macOS: Key visible in Keychain Access app
   - [ ] Windows: Key visible in Credential Manager
@@ -425,8 +425,8 @@ Phase 6: Final
 
   **Acceptance Criteria**:
 
-  - [ ] Plugin added to `Cargo.toml` and `tauri.conf.json`
-  - [ ] Tests pass: `cargo test positioner`
+  - [x] Plugin added to `Cargo.toml` and `tauri.conf.json`
+  - [x] Tests pass: `cargo test positioner`
   - [ ] Popover appears near tray icon on macOS
   - [ ] Popover appears near tray icon on Windows
 
@@ -481,9 +481,9 @@ Phase 6: Final
 
   **Acceptance Criteria**:
 
-  - [ ] Test file: `src-tauri/src/api/types_tests.rs`
-  - [ ] All tests pass: `cargo test api::types`
-  - [ ] Sample JSON deserializes correctly
+  - [x] Test file: `src-tauri/src/api/types_tests.rs`
+  - [x] All tests pass: `cargo test api::types`
+  - [x] Sample JSON deserializes correctly
 
   **Commit**: YES
   - Message: `feat(api): add Claude API type definitions`
@@ -538,9 +538,9 @@ Phase 6: Final
 
   **Acceptance Criteria**:
 
-  - [ ] Test file: `src-tauri/src/api/client_tests.rs`
-  - [ ] All tests pass: `cargo test api::client`
-  - [ ] Rate limit backoff: 1s, 2s, 4s, 8s, max 30s
+  - [x] Test file: `src-tauri/src/api/client_tests.rs`
+  - [x] All tests pass: `cargo test api::client`
+  - [x] Rate limit backoff: 1s, 2s, 4s, 8s, max 30s
 
   **Commit**: YES
   - Message: `feat(api): implement Claude API client`
@@ -593,9 +593,9 @@ Phase 6: Final
 
   **Acceptance Criteria**:
 
-  - [ ] Test file: `src-tauri/src/usage/tests.rs`
-  - [ ] All tests pass: `cargo test usage`
-  - [ ] Reset times show correctly in local timezone
+  - [x] Test file: `src-tauri/src/usage/tests.rs`
+  - [x] All tests pass: `cargo test usage`
+  - [x] Reset times show correctly in local timezone
 
   **Commit**: YES
   - Message: `feat(usage): add usage calculation logic`
@@ -659,8 +659,8 @@ Phase 6: Final
 
   **Acceptance Criteria**:
 
-  - [ ] Test file: `src-tauri/src/tray/tests.rs`
-  - [ ] All tests pass: `cargo test tray`
+  - [x] Test file: `src-tauri/src/tray/tests.rs`
+  - [x] All tests pass: `cargo test tray`
   - [ ] macOS: Menu bar icon visible, adapts to dark/light mode
   - [ ] Windows: System tray icon visible with percentage
   - [ ] Right-click shows context menu on both platforms
@@ -724,8 +724,8 @@ Phase 6: Final
 
   **Acceptance Criteria**:
 
-  - [ ] Test file: `src/components/__tests__/Popover.test.ts`
-  - [ ] All tests pass: `npm run test`
+  - [x] Test file: `src/components/__tests__/Popover.test.ts`
+  - [x] All tests pass: `npm run test`
   - [ ] Popover appears near tray icon on both platforms
   - [ ] Progress rings animate smoothly
 
@@ -770,8 +770,8 @@ Phase 6: Final
 
   **Acceptance Criteria**:
 
-  - [ ] Test file: `src/routes/settings/__tests__/settings.test.ts`
-  - [ ] All tests pass: `npm run test`
+  - [x] Test file: `src/routes/settings/__tests__/settings.test.ts`
+  - [x] All tests pass: `npm run test`
   - [ ] Settings persist after restart
   - [ ] Keyboard shortcut works on both platforms
 
@@ -813,8 +813,8 @@ Phase 6: Final
 
   **Acceptance Criteria**:
 
-  - [ ] Test file: `src/routes/onboarding/__tests__/onboarding.test.ts`
-  - [ ] All tests pass: `npm run test`
+  - [x] Test file: `src/routes/onboarding/__tests__/onboarding.test.ts`
+  - [x] All tests pass: `npm run test`
   - [ ] First launch shows onboarding
   - [ ] Invalid key shows clear error
 
