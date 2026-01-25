@@ -3,18 +3,79 @@
   import type { UsageState } from '$lib/types';
   import { listen } from '@tauri-apps/api/event';
   import { invoke } from '@tauri-apps/api/core';
-  import { onMount } from 'svelte';
+  import { getCurrentWindow } from '@tauri-apps/api/window';
+  import { onMount, onDestroy } from 'svelte';
 
   type View = 'loading' | 'onboarding' | 'popover' | 'settings';
 
-  let currentView = $state<View>('loading');
+  const isOnboardingWindow = typeof window !== 'undefined' && 
+    window.location.search.includes('view=onboarding');
+  const isSettingsWindow = typeof window !== 'undefined' && 
+    window.location.search.includes('view=settings');
+
+  let currentView = $state<View>(isOnboardingWindow ? 'onboarding' : isSettingsWindow ? 'settings' : 'loading');
   let usageState = $state<UsageState | null>(null);
   let loading = $state(true);
   let error = $state<string | null>(null);
+  let refreshInterval: ReturnType<typeof setInterval> | null = null;
+  let persistentPopover = $state(false);
 
-  onMount(async () => {
+  function getRefreshIntervalMs(maxPercentage: number): number {
+    if (maxPercentage >= 80) return 60_000;
+    if (maxPercentage >= 50) return 300_000;
+    return 600_000;
+  }
+
+  function scheduleNextRefresh() {
+    if (refreshInterval) {
+      clearInterval(refreshInterval);
+      refreshInterval = null;
+    }
+
+    const maxPercentage = usageState?.most_urgent?.percentage ?? 0;
+    const intervalMs = getRefreshIntervalMs(maxPercentage);
+
+    refreshInterval = setInterval(() => {
+      fetchUsageData();
+    }, intervalMs);
+  }
+
+  async function fetchUsageData() {
+    loading = true;
+    error = null;
+
+    try {
+      const data = await invoke<UsageState>('fetch_usage');
+      usageState = data;
+      
+      const maxPercentage = data.most_urgent?.percentage ?? 0;
+      await invoke('update_tray_icon', { percentage: maxPercentage });
+      
+      scheduleNextRefresh();
+    } catch (e) {
+      error = e instanceof Error ? e.message : String(e);
+    } finally {
+      loading = false;
+    }
+  }
+
+  async function loadSettings() {
+    try {
+      const settings = await invoke<{ persistent_popover: boolean }>('get_settings');
+      persistentPopover = settings.persistent_popover;
+    } catch {
+      persistentPopover = false;
+    }
+  }
+
+  onMount(() => {
+    if (isOnboardingWindow || isSettingsWindow) {
+      loading = false;
+      return;
+    }
+
     const unlistenRefresh = listen('refresh', () => {
-      handleRefresh();
+      fetchUsageData();
     });
 
     const unlistenNavigate = listen<string>('navigate', (event) => {
@@ -23,65 +84,82 @@
       }
     });
 
-    try {
-      const sessionKey = await invoke<string | null>('get_stored_session_key');
-      if (sessionKey) {
-        currentView = 'popover';
-        loadMockData();
-      } else {
-        currentView = 'onboarding';
+    const unlistenLoginComplete = listen('login-complete', async () => {
+      await invoke('close_onboarding_window');
+      currentView = 'popover';
+      fetchUsageData();
+    });
+
+    const unlistenOnboardingComplete = listen('onboarding-complete', async () => {
+      await invoke('close_onboarding_window');
+      currentView = 'popover';
+      fetchUsageData();
+    });
+
+    const unlistenSettingsChanged = listen('settings-changed', async () => {
+      await loadSettings();
+    });
+
+    const currentWindow = getCurrentWindow();
+    const unlistenFocusLost = currentWindow.onFocusChanged(async ({ payload: focused }) => {
+      if (!focused && !persistentPopover && currentView === 'popover') {
+        await invoke('hide_popover');
       }
-    } catch {
-      currentView = 'onboarding';
-    }
+    });
+
+    (async () => {
+      await loadSettings();
+      
+      try {
+        const sessionKey = await invoke<string | null>('get_stored_session_key');
+        if (sessionKey) {
+          currentView = 'popover';
+          fetchUsageData();
+        } else {
+          await invoke('open_onboarding_window');
+          loading = false;
+        }
+      } catch {
+        await invoke('open_onboarding_window');
+        loading = false;
+      }
+    })();
 
     return () => {
       unlistenRefresh.then(fn => fn());
       unlistenNavigate.then(fn => fn());
+      unlistenLoginComplete.then(fn => fn());
+      unlistenOnboardingComplete.then(fn => fn());
+      unlistenSettingsChanged.then(fn => fn());
+      unlistenFocusLost.then(fn => fn());
     };
   });
 
-  function loadMockData() {
-    loading = true;
-    error = null;
-
-    setTimeout(() => {
-      usageState = {
-        organization_name: 'Personal',
-        limits: [
-          { limit_type: 'FiveHour', percentage: 45, reset_time: '2h 30m', is_active: true },
-          { limit_type: 'SevenDay', percentage: 72, reset_time: '3 days', is_active: true },
-          { limit_type: 'Opus', percentage: 30, reset_time: '5 days', is_active: true },
-          { limit_type: 'Sonnet', percentage: 85, reset_time: '2 days', is_active: true },
-        ],
-        extra_usage: {
-          currency: 'USD',
-          balance_formatted: '$25.00',
-          limit_formatted: '$50.00',
-          percentage: 50
-        },
-        most_urgent: { limit_type: 'Sonnet', percentage: 85, reset_time: '2 days', is_active: true },
-        last_updated: new Date().toISOString()
-      };
-      loading = false;
-    }, 500);
-  }
+  onDestroy(() => {
+    if (refreshInterval) {
+      clearInterval(refreshInterval);
+    }
+  });
 
   function handleRefresh() {
-    loadMockData();
+    fetchUsageData();
   }
 
-  function handleSettings() {
-    currentView = 'settings';
+  async function handleSettings() {
+    await invoke('open_settings_window');
   }
 
-  function handleCloseSettings() {
-    currentView = 'popover';
+  async function handleCloseSettings() {
+    await invoke('close_settings_window');
   }
 
-  function handleOnboardingComplete() {
-    currentView = 'popover';
-    loadMockData();
+  async function handleOnboardingComplete() {
+    if (isOnboardingWindow) {
+      await invoke('complete_onboarding');
+    } else {
+      currentView = 'popover';
+      fetchUsageData();
+    }
   }
 </script>
 
@@ -90,9 +168,9 @@
     <div class="loading-screen">
       <div class="spinner"></div>
     </div>
-  {:else if currentView === 'onboarding'}
+  {:else if currentView === 'onboarding' || isOnboardingWindow}
     <Onboarding onComplete={handleOnboardingComplete} />
-  {:else if currentView === 'settings'}
+  {:else if currentView === 'settings' || isSettingsWindow}
     <Settings onClose={handleCloseSettings} />
   {:else}
     <Popover 
