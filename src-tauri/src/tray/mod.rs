@@ -9,7 +9,6 @@ use tauri_plugin_positioner::{Position, WindowExt};
 use crate::icon::{generate_icon, IconColor};
 
 pub const MAIN_WINDOW_LABEL: &str = "main";
-const ICON_SIZE: u32 = 22;
 
 pub struct TrayManager {
     percentage: u8,
@@ -45,8 +44,11 @@ impl Default for TrayManager {
 }
 
 fn create_icon_image(percentage: u8, color: IconColor) -> Image<'static> {
-    let icon_bytes = generate_icon(percentage, color);
-    Image::new_owned(icon_bytes, ICON_SIZE, ICON_SIZE)
+    let png_bytes = generate_icon(percentage, color);
+    let img = image::load_from_memory(&png_bytes).expect("Failed to decode PNG");
+    let rgba = img.to_rgba8();
+    let (width, height) = rgba.dimensions();
+    Image::new_owned(rgba.into_raw(), width, height)
 }
 
 pub fn create_tray<R: Runtime>(app: &AppHandle<R>) -> Result<TrayIcon<R>, tauri::Error> {
@@ -91,7 +93,7 @@ fn toggle_popover<R: Runtime>(app: &AppHandle<R>) {
         if window.is_visible().unwrap_or(false) {
             let _ = window.hide();
         } else {
-            let _ = window.move_window(Position::TrayCenter);
+            let _ = window.move_window(Position::TopRight);
             let _ = window.show();
             let _ = window.set_focus();
         }
@@ -102,7 +104,7 @@ fn handle_menu_event<R: Runtime>(app: &AppHandle<R>, menu_id: &str) {
     match menu_id {
         "open" => {
             if let Some(window) = app.get_webview_window(MAIN_WINDOW_LABEL) {
-                let _ = window.move_window(Position::TrayCenter);
+                let _ = window.move_window(Position::TopRight);
                 let _ = window.show();
                 let _ = window.set_focus();
             }
@@ -110,7 +112,7 @@ fn handle_menu_event<R: Runtime>(app: &AppHandle<R>, menu_id: &str) {
         "settings" => {
             if let Some(window) = app.get_webview_window(MAIN_WINDOW_LABEL) {
                 let _ = window.emit("navigate", "/settings");
-                let _ = window.move_window(Position::TrayCenter);
+                let _ = window.move_window(Position::TopRight);
                 let _ = window.show();
                 let _ = window.set_focus();
             }
@@ -139,7 +141,7 @@ pub fn update_tray_icon<R: Runtime>(
 
 pub fn show_popover<R: Runtime>(app: &AppHandle<R>) -> Result<(), tauri::Error> {
     if let Some(window) = app.get_webview_window(MAIN_WINDOW_LABEL) {
-        window.move_window(Position::TrayCenter)?;
+        window.move_window(Position::TopRight)?;
         window.show()?;
         window.set_focus()?;
     }

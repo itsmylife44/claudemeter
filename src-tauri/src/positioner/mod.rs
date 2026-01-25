@@ -4,20 +4,20 @@ pub use tauri_plugin_positioner::{Position, WindowExt};
 mod tests;
 
 pub fn get_tray_position() -> Position {
-    Position::TrayCenter
+    Position::TopRight
 }
 
 #[cfg(target_os = "macos")]
 pub fn get_default_window_position() -> Position {
-    Position::TrayBottomCenter
+    Position::TopRight
 }
 
 #[cfg(target_os = "windows")]
 pub fn get_default_window_position() -> Position {
-    Position::TrayBottomCenter
+    Position::TopRight
 }
 
 #[cfg(not(any(target_os = "macos", target_os = "windows")))]
 pub fn get_default_window_position() -> Position {
-    Position::TrayCenter
+    Position::TopRight
 }

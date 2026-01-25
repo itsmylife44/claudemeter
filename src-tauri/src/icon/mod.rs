@@ -105,6 +105,7 @@ fn generate_macos_icon(_percentage: u8, color: IconColor) -> Vec<u8> {
 }
 
 /// Generates a Windows ICO icon with the percentage baked in.
+#[cfg(target_os = "windows")]
 fn generate_windows_icon(percentage: u8, color: IconColor) -> Vec<u8> {
     // Generate multiple sizes for ICO format
     let sizes = [16u32, 32, 64];
@@ -157,6 +158,7 @@ fn generate_windows_icon(percentage: u8, color: IconColor) -> Vec<u8> {
 }
 
 /// Generates an icon image of the specified size with percentage displayed.
+#[cfg(target_os = "windows")]
 fn generate_icon_image(size: u32, percentage: u8, color: IconColor) -> RgbaImage {
     let mut img: RgbaImage = ImageBuffer::new(size, size);
 

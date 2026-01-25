@@ -3,8 +3,8 @@ use std::time::Duration;
 use chrono::{DateTime, Local, Utc};
 
 use crate::api::{
-    ExtraUsageResponse, ExtraUsageSummary, LimitUsage, UsageLimitType, UsageResponse,
-    UsageSummary, UsageState,
+    ExtraUsageResponse, ExtraUsageSummary, LimitUsage, UsageLimitType, UsageResponse, UsageState,
+    UsageSummary,
 };
 use crate::icon::IconColor;
 
@@ -19,8 +19,8 @@ const HIGH_USAGE_THRESHOLD: u8 = 80;
 const MEDIUM_USAGE_THRESHOLD: u8 = 50;
 
 pub fn calculate_percentage(utilization: f64) -> u8 {
-    let percentage = (utilization * 100.0).round() as i32;
-    percentage.clamp(0, 255) as u8
+    let percentage = utilization.round() as i32;
+    percentage.clamp(0, 100) as u8
 }
 
 pub fn determine_color(percentage: u8) -> IconColor {
@@ -84,10 +84,9 @@ pub fn process_usage_response(
 ) -> UsageState {
     let mut limits = Vec::new();
 
-    limits.push(create_usage_summary(
-        UsageLimitType::FiveHour,
-        &response.five_hour,
-    ));
+    if let Some(ref five_hour) = response.five_hour {
+        limits.push(create_usage_summary(UsageLimitType::FiveHour, five_hour));
+    }
 
     if let Some(ref seven_day) = response.seven_day {
         limits.push(create_usage_summary(UsageLimitType::SevenDay, seven_day));
@@ -141,7 +140,9 @@ fn create_usage_summary(limit_type: UsageLimitType, usage: &LimitUsage) -> Usage
 }
 
 fn process_extra_usage(response: &ExtraUsageResponse) -> ExtraUsageSummary {
-    let balance_formatted = response.balance_cents.map(|cents| format_currency(cents, &response.spend_limit_currency));
+    let balance_formatted = response
+        .balance_cents
+        .map(|cents| format_currency(cents, &response.spend_limit_currency));
 
     let limit_formatted = response
         .spend_limit_amount_cents

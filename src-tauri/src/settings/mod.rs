@@ -5,6 +5,8 @@ pub struct AppSettings {
     pub start_on_login: bool,
     pub refresh_interval_seconds: u64,
     pub show_notifications: bool,
+    #[serde(default)]
+    pub persistent_popover: bool,
 }
 
 impl Default for AppSettings {
@@ -13,6 +15,7 @@ impl Default for AppSettings {
             start_on_login: false,
             refresh_interval_seconds: 300,
             show_notifications: true,
+            persistent_popover: false,
         }
     }
 }

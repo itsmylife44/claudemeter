@@ -8,29 +8,29 @@ fn test_calculate_percentage_zero() {
 
 #[test]
 fn test_calculate_percentage_half() {
-    assert_eq!(calculate_percentage(0.5), 50);
+    assert_eq!(calculate_percentage(50.0), 50);
 }
 
 #[test]
 fn test_calculate_percentage_full() {
-    assert_eq!(calculate_percentage(1.0), 100);
+    assert_eq!(calculate_percentage(100.0), 100);
 }
 
 #[test]
 fn test_calculate_percentage_over_limit() {
-    assert_eq!(calculate_percentage(1.25), 125);
+    assert_eq!(calculate_percentage(125.0), 100);
 }
 
 #[test]
-fn test_calculate_percentage_caps_at_255() {
-    assert_eq!(calculate_percentage(3.0), 255);
+fn test_calculate_percentage_caps_at_100() {
+    assert_eq!(calculate_percentage(150.0), 100);
 }
 
 #[test]
 fn test_calculate_percentage_rounds() {
-    assert_eq!(calculate_percentage(0.456), 46);
-    assert_eq!(calculate_percentage(0.455), 46);
-    assert_eq!(calculate_percentage(0.454), 45);
+    assert_eq!(calculate_percentage(45.6), 46);
+    assert_eq!(calculate_percentage(45.5), 46);
+    assert_eq!(calculate_percentage(45.4), 45);
 }
 
 #[test]
@@ -195,13 +195,14 @@ fn test_calculate_refresh_interval_low_usage() {
 #[test]
 fn test_process_usage_response_minimal() {
     let response = UsageResponse {
-        five_hour: LimitUsage {
-            utilization: 0.45,
+        five_hour: Some(LimitUsage {
+            utilization: 45.0,
             resets_at: None,
-        },
+        }),
         seven_day: None,
         seven_day_opus: None,
         seven_day_sonnet: None,
+        seven_day_cowork: None,
     };
 
     let state = process_usage_response(&response, None, "Test Org".to_string());
@@ -216,22 +217,23 @@ fn test_process_usage_response_minimal() {
 #[test]
 fn test_process_usage_response_full() {
     let response = UsageResponse {
-        five_hour: LimitUsage {
-            utilization: 0.30,
+        five_hour: Some(LimitUsage {
+            utilization: 30.0,
             resets_at: None,
-        },
+        }),
         seven_day: Some(LimitUsage {
-            utilization: 0.50,
+            utilization: 50.0,
             resets_at: None,
         }),
         seven_day_opus: Some(LimitUsage {
-            utilization: 0.20,
+            utilization: 20.0,
             resets_at: None,
         }),
         seven_day_sonnet: Some(LimitUsage {
-            utilization: 0.80,
+            utilization: 80.0,
             resets_at: None,
         }),
+        seven_day_cowork: None,
     };
 
     let state = process_usage_response(&response, None, "Test Org".to_string());
@@ -246,13 +248,14 @@ fn test_process_usage_response_full() {
 #[test]
 fn test_process_extra_usage() {
     let response = UsageResponse {
-        five_hour: LimitUsage {
-            utilization: 0.50,
+        five_hour: Some(LimitUsage {
+            utilization: 50.0,
             resets_at: None,
-        },
+        }),
         seven_day: None,
         seven_day_opus: None,
         seven_day_sonnet: None,
+        seven_day_cowork: None,
     };
 
     let extra = ExtraUsageResponse {
