@@ -6,10 +6,12 @@ pub mod positioner;
 pub mod settings;
 pub mod tray;
 pub mod usage;
+pub mod validation;
 
 use api::{ClaudeApiClient, UsageState};
 use credentials::{delete_session_key, get_session_key, store_session_key};
 use settings::AppSettings;
+use validation::SessionKeyInput;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Arc;
 use tauri::Emitter;
@@ -59,10 +61,12 @@ async fn get_stored_session_key(app: tauri::AppHandle) -> Result<Option<String>,
 
 #[tauri::command]
 async fn save_session_key(app: tauri::AppHandle, key: String) -> Result<(), String> {
-    let _ = store_session_key(&key);
+    let validated = SessionKeyInput::new(key).map_err(|e| e.to_string())?;
+    
+    let _ = store_session_key(&validated.key);
     
     let store = app.store("credentials.json").map_err(|e| e.to_string())?;
-    store.set("session_key", serde_json::json!(key));
+    store.set("session_key", serde_json::json!(validated.key));
     store.save().map_err(|e| e.to_string())?;
     Ok(())
 }
@@ -190,14 +194,12 @@ async fn open_login_window(app: tauri::AppHandle) -> Result<(), String> {
 
 #[tauri::command]
 async fn receive_session_key(app: tauri::AppHandle, key: String) -> Result<(), String> {
-    if !key.starts_with("sk-ant-sid") {
-        return Err("Invalid session key format".to_string());
-    }
+    let validated = SessionKeyInput::new(key).map_err(|e| e.to_string())?;
 
-    let _ = store_session_key(&key);
+    let _ = store_session_key(&validated.key);
     
     let store = app.store("credentials.json").map_err(|e| e.to_string())?;
-    store.set("session_key", serde_json::json!(key));
+    store.set("session_key", serde_json::json!(validated.key));
     store.save().map_err(|e| e.to_string())?;
 
     if let Some(login_window) = app.get_webview_window("login") {
@@ -263,11 +265,9 @@ async fn fetch_usage(app: tauri::AppHandle) -> Result<UsageState, String> {
 
 #[tauri::command]
 async fn validate_session_key(key: String) -> Result<String, String> {
-    if !key.starts_with("sk-ant-sid") {
-        return Err("Invalid session key format. Key should start with 'sk-ant-sid'".to_string());
-    }
+    let validated = SessionKeyInput::new(key).map_err(|e| e.to_string())?;
 
-    let client = ClaudeApiClient::new(key).map_err(|e| e.to_string())?;
+    let client = ClaudeApiClient::new(validated.key).map_err(|e| e.to_string())?;
 
     let orgs = client.fetch_organizations().await.map_err(|e| {
         match e {
