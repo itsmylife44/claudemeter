@@ -128,3 +128,29 @@ The project is **code-complete** with all automated tests passing. Remaining ite
 1. Manual QA on macOS (requires human interaction)
 2. Windows platform testing (requires Windows environment)
 3. Distribution testing (requires signing certificates)
+
+## [2026-01-25T13:15:00Z] Commit Strategy
+
+### Atomic Commits Created
+Created 11 atomic commits following semantic commit style:
+1. `docs: add comprehensive AI agent specification (AGENT.md)`
+2. `docs: mark acceptance criteria as verified in work plan`
+3. `docs: update notepad with verification results and learnings`
+4. `fix(config): add vitest and jest-dom types to tsconfig`
+5. `build(deps): update Rust dependencies`
+6. `build(tauri): update Tauri configuration`
+7. `refactor(api): improve API types and client implementation`
+8. `refactor(backend): improve platform modules implementation`
+9. `refactor(lib): update library exports and Tauri commands`
+10. `refactor(ui): improve Svelte components and tests`
+11. `refactor(frontend): update types and main page`
+
+### Commit Strategy
+- 30 files changed → minimum 10 commits required
+- Created 11 commits (exceeds minimum)
+- Followed semantic commit style detected from git log
+- Grouped by logical concern and directory structure
+- All tests passing after commits
+
+### TypeScript Fix Applied
+Fixed TypeScript errors by adding `vitest/globals` and `@testing-library/jest-dom` to tsconfig.json types array.
