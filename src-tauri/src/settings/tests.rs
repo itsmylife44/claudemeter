@@ -37,8 +37,8 @@ fn test_settings_serialization() {
     let json = serde_json::to_string(&settings).unwrap();
     let deserialized: AppSettings = serde_json::from_str(&json).unwrap();
 
-    assert_eq!(deserialized.start_on_login, true);
+    assert!(deserialized.start_on_login);
     assert_eq!(deserialized.refresh_interval_seconds, 120);
-    assert_eq!(deserialized.show_notifications, false);
-    assert_eq!(deserialized.persistent_popover, true);
+    assert!(!deserialized.show_notifications);
+    assert!(deserialized.persistent_popover);
 }
