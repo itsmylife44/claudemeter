@@ -28,6 +28,9 @@ vite.config.ts.timestamp-*
 .continue
 .copilot
 
+# Internal docs
+*.md
+
 # Rust
 /src-tauri/target
 *.rs.bk
