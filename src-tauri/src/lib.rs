@@ -310,8 +310,8 @@ async fn open_onboarding_window(app: tauri::AppHandle) -> Result<(), String> {
         "onboarding",
         tauri::WebviewUrl::App("/?view=onboarding".into()),
     )
-    .title("Welcome to Usage4Claude")
-    .inner_size(400.0, 580.0)
+    .title("Welcome to ClaudeMeter")
+    .inner_size(300.0, 450.0)
     .resizable(false)
     .center()
     .decorations(false)
@@ -371,7 +371,7 @@ async fn open_settings_window(app: tauri::AppHandle) -> Result<(), String> {
         tauri::WebviewUrl::App("/?view=settings".into()),
     )
     .title("Settings")
-    .inner_size(320.0, 400.0)
+    .inner_size(300.0, 400.0)
     .resizable(false)
     .decorations(false)
     .transparent(true)

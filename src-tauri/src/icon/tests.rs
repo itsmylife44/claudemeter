@@ -9,27 +9,30 @@ fn test_generate_icon_returns_valid_bytes() {
 #[test]
 fn test_icon_color_green() {
     let rgba = IconColor::Green.to_rgba();
-    assert_eq!(rgba[0], 76);
-    assert_eq!(rgba[1], 175);
-    assert_eq!(rgba[2], 80);
+    // Tailwind green-500: #22c55e
+    assert_eq!(rgba[0], 34);
+    assert_eq!(rgba[1], 197);
+    assert_eq!(rgba[2], 94);
     assert_eq!(rgba[3], 255);
 }
 
 #[test]
 fn test_icon_color_orange() {
     let rgba = IconColor::Orange.to_rgba();
-    assert_eq!(rgba[0], 255);
-    assert_eq!(rgba[1], 152);
-    assert_eq!(rgba[2], 0);
+    // Tailwind amber-500: #f59e0b
+    assert_eq!(rgba[0], 245);
+    assert_eq!(rgba[1], 158);
+    assert_eq!(rgba[2], 11);
     assert_eq!(rgba[3], 255);
 }
 
 #[test]
 fn test_icon_color_red() {
     let rgba = IconColor::Red.to_rgba();
-    assert_eq!(rgba[0], 244);
-    assert_eq!(rgba[1], 67);
-    assert_eq!(rgba[2], 54);
+    // Tailwind red-500: #ef4444
+    assert_eq!(rgba[0], 239);
+    assert_eq!(rgba[1], 68);
+    assert_eq!(rgba[2], 68);
     assert_eq!(rgba[3], 255);
 }
 

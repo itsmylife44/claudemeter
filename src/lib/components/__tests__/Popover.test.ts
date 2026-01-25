@@ -22,7 +22,7 @@ const mockUsageState: UsageState = {
 describe('Popover', () => {
   it('shows loading state when no data', () => {
     render(Popover, { props: { usageState: null } });
-    expect(screen.getByText(/Syncing/)).toBeInTheDocument();
+    expect(screen.getByText(/Loading/)).toBeInTheDocument();
   });
 
   it('shows error state', () => {
@@ -31,16 +31,20 @@ describe('Popover', () => {
     expect(screen.getByText('Retry')).toBeInTheDocument();
   });
 
-  it('displays limits', () => {
+  it('displays usage overview header', () => {
     render(Popover, { props: { usageState: mockUsageState } });
-    expect(screen.getByText('5-Hour')).toBeInTheDocument();
-    expect(screen.getByText('7-Day')).toBeInTheDocument();
+    expect(screen.getByText('Usage Overview')).toBeInTheDocument();
   });
 
-  it('displays limit percentages', () => {
+  it('displays primary limit percentage', () => {
     render(Popover, { props: { usageState: mockUsageState } });
     expect(screen.getByText('45%')).toBeInTheDocument();
-    expect(screen.getAllByText('72%').length).toBeGreaterThan(0);
+    expect(screen.getByText('5-hour limit')).toBeInTheDocument();
+  });
+
+  it('displays secondary limit bar', () => {
+    render(Popover, { props: { usageState: mockUsageState } });
+    expect(screen.getByText('7-day: 72%')).toBeInTheDocument();
   });
 
   it('calls onRefresh when refresh button clicked', async () => {
@@ -61,11 +65,5 @@ describe('Popover', () => {
     await fireEvent.click(buttons[1]!);
     
     expect(onSettings).toHaveBeenCalled();
-  });
-
-  it('shows progress rings for each limit', () => {
-    render(Popover, { props: { usageState: mockUsageState } });
-    const svgs = document.querySelectorAll('svg');
-    expect(svgs.length).toBeGreaterThanOrEqual(2);
   });
 });

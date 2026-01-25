@@ -31,7 +31,7 @@ describe('Onboarding', () => {
   it('shows features list on step 1', () => {
     render(Onboarding);
     expect(screen.getByText(/Track 5-hour and 7-day limits/)).toBeInTheDocument();
-    expect(screen.getByText(/Smart color-coded indicators/)).toBeInTheDocument();
+    expect(screen.getByText(/Color-coded indicators/)).toBeInTheDocument();
   });
 
   it('navigates to step 2 when clicking Get Started', async () => {
