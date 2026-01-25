@@ -4,7 +4,96 @@
     <meta charset="utf-8" />
     <link rel="icon" href="%sveltekit.assets%/favicon.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Tauri + SvelteKit + Typescript App</title>
+    <title>ClaudeMeter</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Josefin+Sans:wght@300;400;500;600;700&family=Marcellus&display=swap" rel="stylesheet">
+    
+    <style>
+      :root {
+        /* Art Deco Color Palette */
+        --color-bg: #0A0A0A;
+        --color-bg-card: #141414;
+        --color-bg-elevated: #1A1A1A;
+        --color-fg: #F2F0E4;
+        --color-fg-muted: #888888;
+        --color-gold: #D4AF37;
+        --color-gold-light: #F2E8C4;
+        --color-gold-dark: #B8960C;
+        --color-midnight: #1E3D59;
+        --color-bronze: #CD7F32;
+        --color-deep-bronze: #8B4513;
+        
+        /* Status Colors (Gold Variants) */
+        --color-status-ok: #D4AF37;
+        --color-status-warning: #CD7F32;
+        --color-status-critical: #8B4513;
+        
+        /* Typography */
+        --font-display: 'Marcellus', Georgia, serif;
+        --font-body: 'Josefin Sans', -apple-system, sans-serif;
+        
+        /* Spacing */
+        --space-1: 4px;
+        --space-2: 8px;
+        --space-3: 12px;
+        --space-4: 16px;
+        --space-5: 20px;
+        --space-6: 24px;
+        --space-8: 32px;
+        
+        /* Effects */
+        --glow-gold: 0 0 15px rgba(212, 175, 55, 0.3);
+        --glow-gold-intense: 0 0 25px rgba(212, 175, 55, 0.5);
+        --border-gold: 1px solid var(--color-gold);
+        --border-gold-subtle: 1px solid rgba(212, 175, 55, 0.3);
+        
+        /* Transitions */
+        --transition-fast: 200ms ease;
+        --transition-normal: 300ms ease;
+        --transition-dramatic: 500ms ease-out;
+      }
+      
+      * {
+        box-sizing: border-box;
+      }
+      
+      body {
+        margin: 0;
+        padding: 0;
+        background: var(--color-bg);
+        color: var(--color-fg);
+        font-family: var(--font-body);
+        font-weight: 400;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+      }
+      
+      /* Diagonal Crosshatch Background Pattern */
+      body::before {
+        content: '';
+        position: fixed;
+        inset: 0;
+        background: 
+          repeating-linear-gradient(
+            45deg,
+            transparent,
+            transparent 20px,
+            rgba(212, 175, 55, 0.03) 20px,
+            rgba(212, 175, 55, 0.03) 21px
+          ),
+          repeating-linear-gradient(
+            -45deg,
+            transparent,
+            transparent 20px,
+            rgba(212, 175, 55, 0.03) 20px,
+            rgba(212, 175, 55, 0.03) 21px
+          );
+        pointer-events: none;
+        z-index: 0;
+      }
+    </style>
     %sveltekit.head%
   </head>
   <body data-sveltekit-preload-data="hover">

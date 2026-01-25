@@ -2,22 +2,22 @@ import { describe, it, expect } from 'vitest';
 import { getColorFromPercentage, getLimitDisplayName } from '../usage';
 
 describe('getColorFromPercentage', () => {
-  it('returns green for low usage', () => {
-    expect(getColorFromPercentage(0)).toBe('green');
-    expect(getColorFromPercentage(50)).toBe('green');
-    expect(getColorFromPercentage(69)).toBe('green');
+  it('returns gold for low usage', () => {
+    expect(getColorFromPercentage(0)).toBe('gold');
+    expect(getColorFromPercentage(50)).toBe('gold');
+    expect(getColorFromPercentage(69)).toBe('gold');
   });
 
-  it('returns orange for medium usage', () => {
-    expect(getColorFromPercentage(70)).toBe('orange');
-    expect(getColorFromPercentage(80)).toBe('orange');
-    expect(getColorFromPercentage(89)).toBe('orange');
+  it('returns bronze for medium usage', () => {
+    expect(getColorFromPercentage(70)).toBe('bronze');
+    expect(getColorFromPercentage(80)).toBe('bronze');
+    expect(getColorFromPercentage(89)).toBe('bronze');
   });
 
-  it('returns red for high usage', () => {
-    expect(getColorFromPercentage(90)).toBe('red');
-    expect(getColorFromPercentage(100)).toBe('red');
-    expect(getColorFromPercentage(150)).toBe('red');
+  it('returns copper for high usage', () => {
+    expect(getColorFromPercentage(90)).toBe('copper');
+    expect(getColorFromPercentage(100)).toBe('copper');
+    expect(getColorFromPercentage(150)).toBe('copper');
   });
 });
 

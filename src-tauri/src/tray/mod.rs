@@ -141,7 +141,9 @@ pub fn update_tray_icon<R: Runtime>(
 
 pub fn show_popover<R: Runtime>(app: &AppHandle<R>) -> Result<(), tauri::Error> {
     if let Some(window) = app.get_webview_window(MAIN_WINDOW_LABEL) {
-        window.move_window(Position::TopRight)?;
+        if !window.is_visible().unwrap_or(false) {
+            window.move_window(Position::TopRight)?;
+        }
         window.show()?;
         window.set_focus()?;
     }

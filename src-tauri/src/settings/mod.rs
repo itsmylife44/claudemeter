@@ -7,6 +7,8 @@ pub struct AppSettings {
     pub show_notifications: bool,
     #[serde(default)]
     pub persistent_popover: bool,
+    #[serde(default)]
+    pub compact_view: bool,
 }
 
 impl Default for AppSettings {
@@ -16,6 +18,7 @@ impl Default for AppSettings {
             refresh_interval_seconds: 300,
             show_notifications: true,
             persistent_popover: false,
+            compact_view: false,
         }
     }
 }

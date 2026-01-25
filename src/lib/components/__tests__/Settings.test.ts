@@ -30,33 +30,33 @@ vi.mock('@tauri-apps/api/event', () => ({
 describe('Settings', () => {
   it('renders title', () => {
     render(Settings);
-    expect(screen.getByText('Settings')).toBeInTheDocument();
+    expect(screen.getByText('SETTINGS')).toBeInTheDocument();
   });
 
   it('shows all tabs', () => {
     render(Settings);
-    expect(screen.getByText('General')).toBeInTheDocument();
-    expect(screen.getByText('Account')).toBeInTheDocument();
-    expect(screen.getByText('About')).toBeInTheDocument();
+    expect(screen.getByText('GENERAL')).toBeInTheDocument();
+    expect(screen.getByText('ACCOUNT')).toBeInTheDocument();
+    expect(screen.getByText('ABOUT')).toBeInTheDocument();
   });
 
   it('general tab is active by default', () => {
     render(Settings);
-    expect(screen.getByText('Start on login')).toBeInTheDocument();
-    expect(screen.getByText('Refresh interval')).toBeInTheDocument();
+    expect(screen.getByText('START ON LOGIN')).toBeInTheDocument();
+    expect(screen.getByText('REFRESH INTERVAL')).toBeInTheDocument();
   });
 
   it('switches to authentication tab', async () => {
     render(Settings);
-    await fireEvent.click(screen.getByText('Account'));
-    expect(screen.getByText('Session Key')).toBeInTheDocument();
+    await fireEvent.click(screen.getByText('ACCOUNT'));
+    expect(screen.getByText('SESSION KEY')).toBeInTheDocument();
   });
 
   it('switches to about tab', async () => {
     render(Settings);
-    await fireEvent.click(screen.getByText('About'));
-    expect(screen.getByText('ClaudeMeter')).toBeInTheDocument();
-    expect(screen.getByText('GitHub Repository')).toBeInTheDocument();
+    await fireEvent.click(screen.getByText('ABOUT'));
+    expect(screen.getByText('CLAUDEMETER')).toBeInTheDocument();
+    expect(screen.getByText('GITHUB REPOSITORY')).toBeInTheDocument();
   });
 
   it('calls onClose when close button clicked', async () => {
@@ -72,14 +72,14 @@ describe('Settings', () => {
 
   it('shows refresh interval options', () => {
     render(Settings);
-    expect(screen.getByText('1 minute')).toBeInTheDocument();
-    expect(screen.getByText('5 minutes')).toBeInTheDocument();
-    expect(screen.getByText('10 minutes')).toBeInTheDocument();
+    expect(screen.getByText('I MINUTE')).toBeInTheDocument();
+    expect(screen.getByText('V MINUTES')).toBeInTheDocument();
+    expect(screen.getByText('X MINUTES')).toBeInTheDocument();
   });
 
   it('shows about info in about tab', async () => {
     render(Settings);
-    await fireEvent.click(screen.getByText('About'));
-    expect(screen.getByText(/Made with/)).toBeInTheDocument();
+    await fireEvent.click(screen.getByText('ABOUT'));
+    expect(screen.getByText(/CRAFTED/)).toBeInTheDocument();
   });
 });

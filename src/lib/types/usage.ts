@@ -22,12 +22,12 @@ export interface UsageState {
   last_updated: string;
 }
 
-export type IconColor = 'green' | 'orange' | 'red';
+export type IconColor = 'gold' | 'bronze' | 'copper';
 
 export function getColorFromPercentage(percentage: number): IconColor {
-  if (percentage < 70) return 'green';
-  if (percentage < 90) return 'orange';
-  return 'red';
+  if (percentage < 70) return 'gold';
+  if (percentage < 90) return 'bronze';
+  return 'copper';
 }
 
 export function getLimitDisplayName(limitType: UsageLimitType): string {

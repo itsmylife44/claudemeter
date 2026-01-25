@@ -22,29 +22,29 @@ const mockUsageState: UsageState = {
 describe('Popover', () => {
   it('shows loading state when no data', () => {
     render(Popover, { props: { usageState: null } });
-    expect(screen.getByText(/Loading/)).toBeInTheDocument();
+    expect(screen.getByText(/LOADING/)).toBeInTheDocument();
   });
 
   it('shows error state', () => {
     render(Popover, { props: { usageState: null, error: 'Connection failed' } });
     expect(screen.getByText('Connection failed')).toBeInTheDocument();
-    expect(screen.getByText('Retry')).toBeInTheDocument();
+    expect(screen.getByText('RETRY')).toBeInTheDocument();
   });
 
-  it('displays usage overview header', () => {
+  it('displays usage header', () => {
     render(Popover, { props: { usageState: mockUsageState } });
-    expect(screen.getByText('Usage Overview')).toBeInTheDocument();
+    expect(screen.getByText('USAGE')).toBeInTheDocument();
   });
 
   it('displays primary limit percentage', () => {
     render(Popover, { props: { usageState: mockUsageState } });
     expect(screen.getByText('45%')).toBeInTheDocument();
-    expect(screen.getByText('5-hour limit')).toBeInTheDocument();
+    expect(screen.getByText('V-HOUR LIMIT')).toBeInTheDocument();
   });
 
   it('displays secondary limit bar', () => {
     render(Popover, { props: { usageState: mockUsageState } });
-    expect(screen.getByText('7-day: 72%')).toBeInTheDocument();
+    expect(screen.getByText('VII-DAY: 72%')).toBeInTheDocument();
   });
 
   it('calls onRefresh when refresh button clicked', async () => {

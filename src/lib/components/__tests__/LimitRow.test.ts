@@ -13,17 +13,17 @@ const mockLimit: UsageSummary = {
 describe('LimitRow', () => {
   it('renders limit name', () => {
     render(LimitRow, { props: { limit: mockLimit } });
-    expect(screen.getByText('5-Hour')).toBeInTheDocument();
+    expect(screen.getByText('V-HOUR')).toBeInTheDocument();
   });
 
   it('displays percentage', () => {
     render(LimitRow, { props: { limit: mockLimit } });
-    expect(screen.getByText('45% used')).toBeInTheDocument();
+    expect(screen.getByText('45% USED')).toBeInTheDocument();
   });
 
   it('displays reset time', () => {
     render(LimitRow, { props: { limit: mockLimit } });
-    expect(screen.getByText(/Resets in 2h 30m/)).toBeInTheDocument();
+    expect(screen.getByText(/RESETS 2h 30m/)).toBeInTheDocument();
   });
 
   it('renders progress ring', () => {
@@ -32,21 +32,21 @@ describe('LimitRow', () => {
     expect(svg).toBeInTheDocument();
   });
 
-  it('applies green color for low percentage', () => {
+  it('applies gold color for low percentage', () => {
     render(LimitRow, { props: { limit: { ...mockLimit, percentage: 30 } } });
-    const percentage = screen.getByText('30% used');
-    expect(percentage).toHaveClass('green');
+    const percentage = screen.getByText('30% USED');
+    expect(percentage).toHaveClass('gold');
   });
 
-  it('applies orange color for medium percentage', () => {
+  it('applies bronze color for medium percentage', () => {
     render(LimitRow, { props: { limit: { ...mockLimit, percentage: 75 } } });
-    const percentage = screen.getByText('75% used');
-    expect(percentage).toHaveClass('orange');
+    const percentage = screen.getByText('75% USED');
+    expect(percentage).toHaveClass('bronze');
   });
 
-  it('applies red color for high percentage', () => {
+  it('applies copper color for high percentage', () => {
     render(LimitRow, { props: { limit: { ...mockLimit, percentage: 95 } } });
-    const percentage = screen.getByText('95% used');
-    expect(percentage).toHaveClass('red');
+    const percentage = screen.getByText('95% USED');
+    expect(percentage).toHaveClass('copper');
   });
 });

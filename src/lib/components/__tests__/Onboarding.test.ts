@@ -18,67 +18,68 @@ vi.mock('@tauri-apps/api/core', () => ({
 describe('Onboarding', () => {
   it('renders welcome screen on step 1', () => {
     render(Onboarding);
-    expect(screen.getByText('Welcome to ClaudeMeter')).toBeInTheDocument();
-    expect(screen.getByText('Get Started')).toBeInTheDocument();
+    expect(screen.getByText('CLAUDEMETER')).toBeInTheDocument();
+    expect(screen.getByText('WELCOME')).toBeInTheDocument();
+    expect(screen.getByText('BEGIN SETUP')).toBeInTheDocument();
   });
 
-  it('shows step dots', () => {
+  it('shows step diamonds', () => {
     render(Onboarding);
-    const dots = document.querySelectorAll('.dot');
-    expect(dots.length).toBe(3);
+    const diamonds = document.querySelectorAll('.step-diamond');
+    expect(diamonds.length).toBe(3);
   });
 
   it('shows features list on step 1', () => {
     render(Onboarding);
-    expect(screen.getByText(/Track 5-hour and 7-day limits/)).toBeInTheDocument();
+    expect(screen.getByText(/Track V-hour and VII-day limits/)).toBeInTheDocument();
     expect(screen.getByText(/Color-coded indicators/)).toBeInTheDocument();
   });
 
-  it('navigates to step 2 when clicking Get Started', async () => {
+  it('navigates to step 2 when clicking BEGIN SETUP', async () => {
     render(Onboarding);
-    await fireEvent.click(screen.getByText('Get Started'));
+    await fireEvent.click(screen.getByText('BEGIN SETUP'));
     
-    expect(screen.getByRole('heading', { name: 'Connect Account' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'CONNECT ACCOUNT' })).toBeInTheDocument();
   });
 
   it('shows instructions on step 2', async () => {
     render(Onboarding);
-    await fireEvent.click(screen.getByText('Get Started'));
+    await fireEvent.click(screen.getByText('BEGIN SETUP'));
     
-    expect(screen.getByText('How to get your Session Key')).toBeInTheDocument();
+    expect(screen.getByText('SESSION KEY INSTRUCTIONS')).toBeInTheDocument();
   });
 
   it('shows session key input on step 2', async () => {
     render(Onboarding);
-    await fireEvent.click(screen.getByText('Get Started'));
+    await fireEvent.click(screen.getByText('BEGIN SETUP'));
     
     expect(screen.getByPlaceholderText('sk-ant-sid01-...')).toBeInTheDocument();
   });
 
   it('can navigate back from step 2', async () => {
     render(Onboarding);
-    await fireEvent.click(screen.getByText('Get Started'));
-    await fireEvent.click(screen.getByText('Back'));
+    await fireEvent.click(screen.getByText('BEGIN SETUP'));
+    await fireEvent.click(screen.getByText('← BACK'));
     
-    expect(screen.getByText('Welcome to ClaudeMeter')).toBeInTheDocument();
+    expect(screen.getByText('CLAUDEMETER')).toBeInTheDocument();
   });
 
   it('validates empty session key', async () => {
     render(Onboarding);
-    await fireEvent.click(screen.getByText('Get Started'));
+    await fireEvent.click(screen.getByText('BEGIN SETUP'));
     
-    const button = screen.getByRole('button', { name: 'Connect Account' });
+    const button = screen.getByRole('button', { name: 'CONNECT' });
     expect(button).toBeDisabled();
   });
 
   it('validates session key format', async () => {
     render(Onboarding);
-    await fireEvent.click(screen.getByText('Get Started'));
+    await fireEvent.click(screen.getByText('BEGIN SETUP'));
     
     const input = screen.getByPlaceholderText('sk-ant-sid01-...');
     await fireEvent.input(input, { target: { value: 'invalid-key' } });
     
-    const button = screen.getByRole('button', { name: 'Connect Account' });
+    const button = screen.getByRole('button', { name: 'CONNECT' });
     expect(button).not.toBeDisabled();
     
     await fireEvent.click(button);
@@ -88,16 +89,16 @@ describe('Onboarding', () => {
 
   it('shows success screen on step 3', async () => {
     render(Onboarding);
-    await fireEvent.click(screen.getByText('Get Started'));
+    await fireEvent.click(screen.getByText('BEGIN SETUP'));
     
     const input = screen.getByPlaceholderText('sk-ant-sid01-...');
     await fireEvent.input(input, { target: { value: 'sk-ant-sid01-test-key' } });
     
-    const button = screen.getByRole('button', { name: 'Connect Account' });
+    const button = screen.getByRole('button', { name: 'CONNECT' });
     await fireEvent.click(button);
     
     await vi.waitFor(() => {
-      expect(screen.getByText("You're All Set!")).toBeInTheDocument();
+      expect(screen.getByText('CONNECTED')).toBeInTheDocument();
     });
   });
 
@@ -105,19 +106,19 @@ describe('Onboarding', () => {
     const onComplete = vi.fn();
     render(Onboarding, { props: { onComplete } });
     
-    await fireEvent.click(screen.getByText('Get Started'));
+    await fireEvent.click(screen.getByText('BEGIN SETUP'));
     
     const input = screen.getByPlaceholderText('sk-ant-sid01-...');
     await fireEvent.input(input, { target: { value: 'sk-ant-sid01-test-key' } });
     
-    const button = screen.getByRole('button', { name: 'Connect Account' });
+    const button = screen.getByRole('button', { name: 'CONNECT' });
     await fireEvent.click(button);
     
     await vi.waitFor(() => {
-      expect(screen.getByText('Start Using App')).toBeInTheDocument();
+      expect(screen.getByText('LAUNCH APPLICATION')).toBeInTheDocument();
     });
     
-    await fireEvent.click(screen.getByText('Start Using App'));
+    await fireEvent.click(screen.getByText('LAUNCH APPLICATION'));
     expect(onComplete).toHaveBeenCalled();
   });
 });

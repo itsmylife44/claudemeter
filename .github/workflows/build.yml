@@ -60,6 +60,8 @@ jobs:
 
   build:
     needs: test
+    permissions:
+      contents: write
     strategy:
       fail-fast: false
       matrix:
@@ -124,7 +126,7 @@ jobs:
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
         with:
           tagName: v__VERSION__
-          releaseName: 'Usage4Claude v__VERSION__'
+          releaseName: 'ClaudeMeter v__VERSION__'
           releaseBody: |
             ## What's Changed
             See the assets below to download and install.

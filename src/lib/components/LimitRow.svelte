@@ -10,6 +10,12 @@
 
   const displayName = $derived(getLimitDisplayName(limit.limit_type));
   const color = $derived(getColorFromPercentage(limit.percentage));
+
+  function toRoman(type: string): string {
+    if (type === '5-Hour') return 'V-HOUR';
+    if (type === '7-Day') return 'VII-DAY';
+    return type.toUpperCase();
+  }
 </script>
 
 <div class="limit-row">
@@ -23,14 +29,14 @@
     />
   </div>
   <div class="info">
-    <div class="name">{displayName}</div>
+    <div class="name">{toRoman(displayName)}</div>
     <div class="details">
-      <span class="percentage" class:green={color === 'green'} class:orange={color === 'orange'} class:red={color === 'red'}>
-        {limit.percentage}% used
+      <span class="percentage" class:gold={color === 'gold'} class:bronze={color === 'bronze'} class:copper={color === 'copper'}>
+        {limit.percentage}% USED
       </span>
       {#if limit.reset_time}
-        <span class="separator">•</span>
-        <span class="reset">Resets in {limit.reset_time}</span>
+        <span class="separator">◆</span>
+        <span class="reset">RESETS {limit.reset_time}</span>
       {/if}
     </div>
   </div>
@@ -41,19 +47,49 @@
     display: flex;
     align-items: center;
     gap: 12px;
-    padding: 10px 12px;
+    padding: 12px 16px;
     margin-bottom: 8px;
-    background: rgba(255, 255, 255, 0.03);
-    border: 1px solid rgba(255, 255, 255, 0.05);
-    border-radius: 12px;
-    transition: all 0.2s ease;
+    background: var(--color-bg-card, #141414);
+    border: 1px solid rgba(212, 175, 55, 0.2);
+    transition: all 0.3s ease;
+    position: relative;
+  }
+
+  .limit-row::before,
+  .limit-row::after {
+    content: '';
+    position: absolute;
+    width: 8px;
+    height: 8px;
+  }
+
+  .limit-row::before {
+    top: 4px;
+    left: 4px;
+    border-top: 1px solid var(--color-gold, #D4AF37);
+    border-left: 1px solid var(--color-gold, #D4AF37);
+    opacity: 0.5;
+    transition: opacity 0.3s ease;
+  }
+
+  .limit-row::after {
+    bottom: 4px;
+    right: 4px;
+    border-bottom: 1px solid var(--color-gold, #D4AF37);
+    border-right: 1px solid var(--color-gold, #D4AF37);
+    opacity: 0.5;
+    transition: opacity 0.3s ease;
   }
 
   .limit-row:hover {
-    background: rgba(255, 255, 255, 0.06);
-    border-color: rgba(255, 255, 255, 0.1);
-    transform: translateY(-1px);
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    border-color: rgba(212, 175, 55, 0.5);
+    transform: translateY(-2px);
+    box-shadow: 0 0 20px rgba(212, 175, 55, 0.15);
+  }
+
+  .limit-row:hover::before,
+  .limit-row:hover::after {
+    opacity: 1;
   }
 
   .ring-container {
@@ -68,39 +104,53 @@
     min-width: 0;
     display: flex;
     flex-direction: column;
-    gap: 2px;
+    gap: 4px;
   }
 
   .name {
-    font-weight: 500;
-    font-size: 13px;
-    color: rgba(255, 255, 255, 0.9);
-    letter-spacing: 0.01em;
+    font-family: var(--font-display, 'Marcellus', serif);
+    font-weight: 400;
+    font-size: 12px;
+    color: var(--color-fg, #F2F0E4);
+    letter-spacing: 0.15em;
   }
 
   .details {
     display: flex;
     align-items: center;
-    gap: 6px;
-    font-size: 11px;
+    gap: 8px;
+    font-family: var(--font-body, 'Josefin Sans', sans-serif);
+    font-size: 10px;
+    letter-spacing: 0.1em;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
   }
 
   .percentage {
-    font-weight: 600;
+    font-weight: 500;
   }
 
-  .percentage.green { color: #4ade80; text-shadow: 0 0 10px rgba(74, 222, 128, 0.3); }
-  .percentage.orange { color: #fbbf24; text-shadow: 0 0 10px rgba(251, 191, 36, 0.3); }
-  .percentage.red { color: #f87171; text-shadow: 0 0 10px rgba(248, 113, 113, 0.3); }
+  .percentage.gold { 
+    color: var(--color-gold, #D4AF37); 
+    text-shadow: 0 0 10px rgba(212, 175, 55, 0.4); 
+  }
+  .percentage.bronze { 
+    color: var(--color-bronze, #CD7F32); 
+    text-shadow: 0 0 10px rgba(205, 127, 50, 0.4); 
+  }
+  .percentage.copper { 
+    color: var(--color-deep-bronze, #8B4513); 
+    text-shadow: 0 0 10px rgba(139, 69, 19, 0.4); 
+  }
 
   .separator {
-    color: rgba(255, 255, 255, 0.2);
+    color: var(--color-gold, #D4AF37);
+    opacity: 0.4;
+    font-size: 6px;
   }
 
   .reset {
-    color: rgba(255, 255, 255, 0.5);
+    color: var(--color-fg-muted, #888888);
   }
 </style>

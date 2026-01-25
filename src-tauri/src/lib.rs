@@ -311,7 +311,7 @@ async fn open_onboarding_window(app: tauri::AppHandle) -> Result<(), String> {
         tauri::WebviewUrl::App("/?view=onboarding".into()),
     )
     .title("Welcome to ClaudeMeter")
-    .inner_size(300.0, 450.0)
+    .inner_size(320.0, 580.0)
     .resizable(false)
     .center()
     .decorations(false)

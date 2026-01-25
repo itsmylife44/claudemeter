@@ -5,6 +5,7 @@
   "windows": ["main", "settings", "onboarding", "login"],
   "permissions": [
     "core:default",
+    "core:window:allow-start-dragging",
     "opener:default",
     "store:default",
     "positioner:default",

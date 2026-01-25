@@ -50,7 +50,7 @@
     ],
     "category": "Utility",
     "shortDescription": "Monitor Claude AI usage quotas",
-    "longDescription": "Usage4Claude is a menu bar application that monitors your Claude AI usage quotas. Track your 5-hour and 7-day limits with color-coded indicators and smart refresh intervals.",
+    "longDescription": "ClaudeMeter is a menu bar application that monitors your Claude AI usage quotas. Track your 5-hour and 7-day limits with color-coded indicators and smart refresh intervals.",
     "copyright": "Copyright 2025",
     "macOS": {
       "minimumSystemVersion": "13.0",

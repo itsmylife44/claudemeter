@@ -16,7 +16,7 @@ describe('ProgressRing', () => {
   it('renders SVG circles', () => {
     const { container } = render(ProgressRing, { props: { percentage: 60 } });
     const circles = container.querySelectorAll('circle');
-    expect(circles.length).toBe(2);
+    expect(circles.length).toBe(3);
   });
 
   it('applies custom size', () => {

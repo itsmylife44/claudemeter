@@ -15,25 +15,32 @@
     refresh_interval_seconds: 300,
     show_notifications: true,
     persistent_popover: false,
+    compact_view: false,
   });
   let sessionKey = $state('');
   let showKey = $state(false);
   let appVersion = $state('0.0.0');
   let saving = $state(false);
   let message = $state<{ type: 'success' | 'error'; text: string } | null>(null);
+  let ready = $state(false);
 
   const refreshIntervalOptions = [
-    { value: 60, label: '1 minute' },
-    { value: 300, label: '5 minutes' },
-    { value: 600, label: '10 minutes' },
-    { value: 900, label: '15 minutes' },
-    { value: 1800, label: '30 minutes' },
+    { value: 60, label: 'I MINUTE' },
+    { value: 300, label: 'V MINUTES' },
+    { value: 600, label: 'X MINUTES' },
+    { value: 900, label: 'XV MINUTES' },
+    { value: 1800, label: 'XXX MINUTES' },
   ];
+
+  const tabLabels: Record<SettingsTab, string> = {
+    general: 'GENERAL',
+    authentication: 'ACCOUNT',
+    about: 'ABOUT'
+  };
 
   onMount(async () => {
     try {
       const loadedSettings = await invoke<AppSettings>('get_settings');
-      // Ensure numeric types are correct (select values may have been saved as strings)
       settings = {
         ...loadedSettings,
         refresh_interval_seconds: Number(loadedSettings.refresh_interval_seconds),
@@ -46,22 +53,24 @@
     } catch (e) {
       console.error('Failed to load settings:', e);
     }
+    requestAnimationFrame(() => {
+      ready = true;
+    });
   });
 
   async function saveSettings() {
     saving = true;
     message = null;
     try {
-      // Ensure numeric values are properly typed before saving
       const settingsToSave: AppSettings = {
         ...settings,
         refresh_interval_seconds: Number(settings.refresh_interval_seconds),
       };
       await invoke('save_settings', { settings: settingsToSave });
-      message = { type: 'success', text: 'Settings saved' };
+      message = { type: 'success', text: 'SETTINGS SAVED' };
       setTimeout(() => { message = null; }, 2000);
     } catch (e) {
-      message = { type: 'error', text: `Failed to save: ${e}` };
+      message = { type: 'error', text: `FAILED: ${e}` };
     } finally {
       saving = false;
     }
@@ -73,10 +82,10 @@
     message = null;
     try {
       await invoke('save_session_key', { key: sessionKey });
-      message = { type: 'success', text: 'Session key saved' };
+      message = { type: 'success', text: 'KEY SAVED' };
       setTimeout(() => { message = null; }, 2000);
     } catch (e) {
-      message = { type: 'error', text: `Failed to save: ${e}` };
+      message = { type: 'error', text: `FAILED: ${e}` };
     } finally {
       saving = false;
     }
@@ -88,10 +97,10 @@
     try {
       await invoke('clear_session_key');
       sessionKey = '';
-      message = { type: 'success', text: 'Session key cleared' };
+      message = { type: 'success', text: 'KEY CLEARED' };
       setTimeout(() => { message = null; }, 2000);
     } catch (e) {
-      message = { type: 'error', text: `Failed to clear: ${e}` };
+      message = { type: 'error', text: `FAILED: ${e}` };
     } finally {
       saving = false;
     }
@@ -103,43 +112,35 @@
   }
 </script>
 
-<div class="settings">
-  <div class="ambient-glow top"></div>
-  <div class="ambient-glow bottom"></div>
+<div class="settings" class:ready>
+  <div class="corner-decor top-left"></div>
+  <div class="corner-decor top-right"></div>
+  <div class="corner-decor bottom-left"></div>
+  <div class="corner-decor bottom-right"></div>
 
-  <header class="header">
-    <h1 class="title">Settings</h1>
+  <header class="header" data-tauri-drag-region>
+    <div class="header-line"></div>
+    <h1 class="title">SETTINGS</h1>
+    <div class="header-line"></div>
     {#if onClose}
       <button class="close-btn" onclick={onClose} title="Close">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="square" stroke-linejoin="miter" d="M6 18L18 6M6 6l12 12" />
         </svg>
       </button>
     {/if}
   </header>
 
   <nav class="tabs">
-    <button 
-      class="tab" 
-      class:active={activeTab === 'general'}
-      onclick={() => activeTab = 'general'}
-    >
-      General
-    </button>
-    <button 
-      class="tab" 
-      class:active={activeTab === 'authentication'}
-      onclick={() => activeTab = 'authentication'}
-    >
-      Account
-    </button>
-    <button 
-      class="tab" 
-      class:active={activeTab === 'about'}
-      onclick={() => activeTab = 'about'}
-    >
-      About
-    </button>
+    {#each (['general', 'authentication', 'about'] as const) as tab}
+      <button 
+        class="tab" 
+        class:active={activeTab === tab}
+        onclick={() => activeTab = tab}
+      >
+        {tabLabels[tab]}
+      </button>
+    {/each}
   </nav>
 
   <div class="content">
@@ -148,51 +149,74 @@
         <div class="setting-group">
           <div class="setting-row">
             <div class="setting-info">
-              <span class="setting-label">Start on login</span>
+              <span class="setting-label">START ON LOGIN</span>
               <p class="setting-description">Automatically launch when you log in</p>
             </div>
-            <label class="switch">
+            <label class="toggle">
               <input 
                 type="checkbox" 
                 bind:checked={settings.start_on_login}
                 onchange={saveSettings}
               />
-              <span class="slider"></span>
+              <span class="toggle-track">
+                <span class="toggle-thumb"></span>
+              </span>
             </label>
           </div>
 
           <div class="setting-row">
             <div class="setting-info">
-              <span class="setting-label">Show notifications</span>
+              <span class="setting-label">SHOW NOTIFICATIONS</span>
               <p class="setting-description">Get notified when approaching limits</p>
             </div>
-            <label class="switch">
+            <label class="toggle">
               <input 
                 type="checkbox" 
                 bind:checked={settings.show_notifications}
                 onchange={saveSettings}
               />
-              <span class="slider"></span>
+              <span class="toggle-track">
+                <span class="toggle-thumb"></span>
+              </span>
             </label>
           </div>
 
           <div class="setting-row">
             <div class="setting-info">
-              <span class="setting-label">Keep popover open</span>
+              <span class="setting-label">KEEP POPOVER OPEN</span>
               <p class="setting-description">Don't hide when clicking elsewhere</p>
             </div>
-            <label class="switch">
+            <label class="toggle">
               <input 
                 type="checkbox" 
                 bind:checked={settings.persistent_popover}
                 onchange={saveSettings}
               />
-              <span class="slider"></span>
+              <span class="toggle-track">
+                <span class="toggle-thumb"></span>
+              </span>
+            </label>
+          </div>
+
+          <div class="setting-row">
+            <div class="setting-info">
+              <span class="setting-label">COMPACT VIEW</span>
+              <p class="setting-description">Show minimal usage display</p>
+            </div>
+            <label class="toggle">
+              <input 
+                type="checkbox" 
+                bind:checked={settings.compact_view}
+                onchange={saveSettings}
+              />
+              <span class="toggle-track">
+                <span class="toggle-thumb"></span>
+              </span>
             </label>
           </div>
 
           <div class="setting-col">
-            <label class="setting-label" for="refresh-interval">Refresh interval</label>
+            <label class="setting-label" for="refresh-interval">REFRESH INTERVAL</label>
             <div class="select-wrapper">
               <select 
                 id="refresh-interval"
@@ -207,9 +231,7 @@
                   <option value={option.value}>{option.label}</option>
                 {/each}
               </select>
-              <svg class="select-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
-              </svg>
+              <span class="select-arrow">▼</span>
             </div>
             <p class="setting-description">Adjusts automatically based on usage</p>
           </div>
@@ -218,17 +240,20 @@
     {:else if activeTab === 'authentication'}
       <div class="tab-content">
         <div class="instructions-card">
-          <h3 class="instructions-title">How to get your Session Key</h3>
+          <div class="card-header">
+            <span class="card-diamond">◇</span>
+            <span>SESSION KEY INSTRUCTIONS</span>
+          </div>
           <ol class="instructions-list">
-            <li>Open <a href="https://claude.ai" target="_blank">claude.ai</a> and sign in</li>
-            <li>Press <kbd>F12</kbd> or <kbd>Cmd+Option+I</kbd> to open DevTools</li>
-            <li>Go to <strong>Application</strong> → <strong>Cookies</strong> → <strong>claude.ai</strong></li>
-            <li>Find <code>sessionKey</code> and copy its value</li>
+            <li><span class="step-num">I.</span> Open <a href="https://claude.ai" target="_blank">claude.ai</a> and sign in</li>
+            <li><span class="step-num">II.</span> Press <kbd>F12</kbd> or <kbd>⌘⌥I</kbd> to open DevTools</li>
+            <li><span class="step-num">III.</span> Go to <strong>Application</strong> → <strong>Cookies</strong></li>
+            <li><span class="step-num">IV.</span> Find <code>sessionKey</code> and copy its value</li>
           </ol>
         </div>
 
         <div class="setting-col">
-          <label class="setting-label" for="session-key">Session Key</label>
+          <label class="setting-label" for="session-key">SESSION KEY</label>
           <div class="key-input-group">
             <input 
               id="session-key"
@@ -237,24 +262,24 @@
               placeholder="sk-ant-sid01-..."
               bind:value={sessionKey}
             />
-            <button class="icon-btn" onclick={() => showKey = !showKey} title={showKey ? 'Hide' : 'Show'}>
-              {showKey ? '🙈' : '👁️'}
+            <button class="toggle-visibility" onclick={() => showKey = !showKey} title={showKey ? 'Hide' : 'Show'}>
+              {showKey ? '◉' : '○'}
             </button>
           </div>
         </div>
 
         <div class="button-row">
           <button class="btn primary" onclick={saveSessionKey} disabled={saving || !sessionKey.trim()}>
-            {saving ? 'Saving...' : 'Save Key'}
+            {saving ? 'SAVING...' : 'SAVE KEY'}
           </button>
           <button class="btn secondary" onclick={clearSessionKey} disabled={saving || !sessionKey}>
-            Clear Key
+            CLEAR
           </button>
         </div>
 
         {#if sessionKey}
           <div class="key-preview">
-            <span class="label">Stored key</span>
+            <span class="preview-label">STORED KEY</span>
             <code class="masked-key">{maskKey(sessionKey)}</code>
           </div>
         {/if}
@@ -262,9 +287,11 @@
     {:else if activeTab === 'about'}
       <div class="tab-content centered">
         <div class="about-header">
-          <div class="logo-placeholder">U4C</div>
-          <h2 class="app-name">ClaudeMeter</h2>
-          <span class="version">v{appVersion}</span>
+          <div class="logo-diamond">
+            <span>CM</span>
+          </div>
+          <h2 class="app-name">CLAUDEMETER</h2>
+          <span class="version">VERSION {appVersion}</span>
         </div>
 
         <p class="about-description">
@@ -273,18 +300,18 @@
 
         <div class="links">
           <a href="https://github.com/itsmylife44/claudemeter" target="_blank" class="link-btn">
-            <svg class="link-icon" viewBox="0 0 24 24" fill="currentColor">
-              <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/>
-            </svg>
-            GitHub Repository
+            <span class="link-diamond">◇</span>
+            GITHUB REPOSITORY
           </a>
           <a href="https://github.com/itsmylife44/claudemeter/issues" target="_blank" class="link-btn secondary">
-            Report an Issue
+            REPORT AN ISSUE
           </a>
         </div>
 
         <div class="credits">
-          <p>Made with ❤️ for the community</p>
+          <div class="credits-line"></div>
+          <p>CRAFTED WITH PRECISION</p>
+          <div class="credits-line"></div>
         </div>
       </div>
     {/if}
@@ -301,133 +328,144 @@
   .settings {
     width: 100%;
     height: 100vh;
-    background: rgba(8, 8, 12, 0.95);
-    backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(20px);
+    background: var(--color-bg, #0A0A0A);
     overflow: hidden;
     display: flex;
     flex-direction: column;
     position: relative;
-    color: white;
-    border-radius: 12px;
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
-    animation: settingsSlideIn 0.2s ease-out;
+    color: var(--color-fg, #F2F0E4);
+    font-family: var(--font-body, 'Josefin Sans', sans-serif);
+    border: 1px solid rgba(212, 175, 55, 0.3);
+    opacity: 0;
+    transform: translateY(-20px) scale(0.96);
   }
 
-  @keyframes settingsSlideIn {
-    from {
-      opacity: 0;
-      transform: translateY(-8px) scale(0.98);
-    }
-    to {
-      opacity: 1;
-      transform: translateY(0) scale(1);
-    }
+  .settings.ready {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    transition: opacity 0.35s cubic-bezier(0.16, 1, 0.3, 1), 
+                transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
   }
 
-  .ambient-glow {
+  .corner-decor {
     position: absolute;
-    width: 200px;
-    height: 200px;
-    border-radius: 50%;
-    filter: blur(80px);
-    opacity: 0.15;
+    width: 20px;
+    height: 20px;
     pointer-events: none;
-    z-index: 0;
+    z-index: 10;
   }
 
-  .ambient-glow.top {
-    top: -100px;
-    left: -50px;
-    background: #6366f1;
+  .corner-decor.top-left {
+    top: 8px;
+    left: 8px;
+    border-top: 2px solid var(--color-gold, #D4AF37);
+    border-left: 2px solid var(--color-gold, #D4AF37);
   }
 
-  .ambient-glow.bottom {
-    bottom: -100px;
-    right: -50px;
-    background: #a855f7;
+  .corner-decor.top-right {
+    top: 8px;
+    right: 8px;
+    border-top: 2px solid var(--color-gold, #D4AF37);
+    border-right: 2px solid var(--color-gold, #D4AF37);
+  }
+
+  .corner-decor.bottom-left {
+    bottom: 8px;
+    left: 8px;
+    border-bottom: 2px solid var(--color-gold, #D4AF37);
+    border-left: 2px solid var(--color-gold, #D4AF37);
+  }
+
+  .corner-decor.bottom-right {
+    bottom: 8px;
+    right: 8px;
+    border-bottom: 2px solid var(--color-gold, #D4AF37);
+    border-right: 2px solid var(--color-gold, #D4AF37);
   }
 
   .header {
     display: flex;
-    justify-content: space-between;
     align-items: center;
-    padding: 16px 20px;
+    justify-content: center;
+    padding: 20px;
     flex-shrink: 0;
-    z-index: 1;
+    gap: 16px;
+    position: relative;
+    cursor: grab;
+  }
+
+  .header:active {
+    cursor: grabbing;
+  }
+
+  .header-line {
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(212, 175, 55, 0.5), transparent);
   }
 
   .title {
-    font-size: 18px;
-    font-weight: 600;
+    font-family: var(--font-display, 'Marcellus', serif);
+    font-size: 16px;
+    font-weight: 400;
     margin: 0;
-    color: white;
+    color: var(--color-gold, #D4AF37);
+    letter-spacing: 0.3em;
   }
 
   .close-btn {
-    background: rgba(255, 255, 255, 0.1);
-    border: none;
-    color: rgba(255, 255, 255, 0.7);
+    position: absolute;
+    right: 16px;
+    background: transparent;
+    border: 1px solid rgba(212, 175, 55, 0.3);
+    color: var(--color-gold, #D4AF37);
     cursor: pointer;
     padding: 6px;
-    border-radius: 50%;
     display: flex;
     align-items: center;
     justify-content: center;
-    transition: all 0.2s;
+    transition: all 0.3s ease;
   }
 
   .close-btn:hover {
-    background: rgba(255, 255, 255, 0.2);
-    color: white;
+    background: rgba(212, 175, 55, 0.1);
+    border-color: var(--color-gold, #D4AF37);
   }
 
   .tabs {
     display: flex;
     padding: 0 20px;
-    gap: 20px;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    gap: 0;
+    border-bottom: 1px solid rgba(212, 175, 55, 0.2);
     flex-shrink: 0;
-    z-index: 1;
   }
 
   .tab {
     background: none;
     border: none;
-    padding: 12px 0;
-    font-size: 13px;
-    color: rgba(255, 255, 255, 0.5);
+    border-bottom: 2px solid transparent;
+    padding: 12px 16px;
+    font-family: var(--font-body, 'Josefin Sans', sans-serif);
+    font-size: 11px;
+    color: var(--color-fg-muted, #888888);
     cursor: pointer;
-    position: relative;
-    transition: color 0.2s;
-    font-weight: 500;
+    letter-spacing: 0.15em;
+    transition: all 0.3s ease;
   }
 
   .tab:hover {
-    color: rgba(255, 255, 255, 0.8);
+    color: var(--color-fg, #F2F0E4);
   }
 
   .tab.active {
-    color: #6366f1;
-  }
-
-  .tab.active::after {
-    content: '';
-    position: absolute;
-    bottom: -1px;
-    left: 0;
-    width: 100%;
-    height: 2px;
-    background: #6366f1;
-    box-shadow: 0 0 10px rgba(99, 102, 241, 0.5);
+    color: var(--color-gold, #D4AF37);
+    border-bottom-color: var(--color-gold, #D4AF37);
   }
 
   .content {
     padding: 20px;
     flex: 1;
     overflow-y: auto;
-    z-index: 1;
   }
 
   .tab-content {
@@ -442,7 +480,7 @@
   }
 
   @keyframes fadeIn {
-    from { opacity: 0; transform: translateY(5px); }
+    from { opacity: 0; transform: translateY(10px); }
     to { opacity: 1; transform: translateY(0); }
   }
 
@@ -456,148 +494,142 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
+    padding: 12px 0;
+    border-bottom: 1px solid rgba(212, 175, 55, 0.1);
   }
 
   .setting-col {
     display: flex;
     flex-direction: column;
     gap: 8px;
+    padding-top: 12px;
   }
 
   .setting-info {
     display: flex;
     flex-direction: column;
-    gap: 2px;
+    gap: 4px;
   }
 
   .setting-label {
-    font-size: 14px;
+    font-size: 11px;
     font-weight: 500;
-    color: rgba(255, 255, 255, 0.9);
+    color: var(--color-fg, #F2F0E4);
+    letter-spacing: 0.1em;
   }
 
   .setting-description {
-    font-size: 12px;
-    color: rgba(255, 255, 255, 0.5);
+    font-size: 10px;
+    color: var(--color-fg-muted, #888888);
     margin: 0;
+    letter-spacing: 0.05em;
   }
 
-  .setting-description a {
-    color: #6366f1;
-    text-decoration: none;
-  }
-
-  .setting-description a:hover {
-    text-decoration: underline;
-  }
-
-  /* Custom Switch */
-  .switch {
+  .toggle {
     position: relative;
     display: inline-block;
-    width: 44px;
-    height: 24px;
+    cursor: pointer;
   }
 
-  .switch input {
+  .toggle input {
     opacity: 0;
     width: 0;
     height: 0;
+    position: absolute;
   }
 
-  .slider {
-    position: absolute;
-    cursor: pointer;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    background-color: rgba(255, 255, 255, 0.1);
-    transition: .4s;
-    border-radius: 24px;
-    border: 1px solid rgba(255, 255, 255, 0.1);
+  .toggle-track {
+    display: block;
+    width: 40px;
+    height: 20px;
+    background: rgba(212, 175, 55, 0.1);
+    border: 1px solid rgba(212, 175, 55, 0.3);
+    transition: all 0.3s ease;
+    position: relative;
   }
 
-  .slider:before {
+  .toggle-thumb {
     position: absolute;
-    content: "";
-    height: 18px;
-    width: 18px;
+    top: 2px;
     left: 2px;
-    bottom: 2px;
-    background-color: white;
-    transition: .4s;
-    border-radius: 50%;
+    width: 14px;
+    height: 14px;
+    background: var(--color-fg-muted, #888888);
+    transition: all 0.3s ease;
   }
 
-  input:checked + .slider {
-    background-color: #6366f1;
-    border-color: #6366f1;
+  .toggle input:checked + .toggle-track {
+    background: var(--color-gold, #D4AF37);
+    border-color: var(--color-gold, #D4AF37);
   }
 
-  input:checked + .slider:before {
+  .toggle input:checked + .toggle-track .toggle-thumb {
     transform: translateX(20px);
+    background: var(--color-bg, #0A0A0A);
   }
 
-  /* Custom Select */
   .select-wrapper {
     position: relative;
   }
 
   .select {
     width: 100%;
-    padding: 10px 12px;
-    padding-right: 32px;
-    background: rgba(255, 255, 255, 0.05);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    border-radius: 8px;
-    font-size: 13px;
-    color: white;
+    padding: 12px;
+    padding-right: 36px;
+    background: transparent;
+    border: none;
+    border-bottom: 2px solid var(--color-gold, #D4AF37);
+    font-family: var(--font-body, 'Josefin Sans', sans-serif);
+    font-size: 11px;
+    color: var(--color-fg, #F2F0E4);
+    letter-spacing: 0.1em;
     appearance: none;
     cursor: pointer;
-    transition: all 0.2s;
-  }
-
-  .select:hover {
-    background: rgba(255, 255, 255, 0.08);
-    border-color: rgba(255, 255, 255, 0.2);
+    transition: all 0.3s ease;
   }
 
   .select:focus {
     outline: none;
-    border-color: #6366f1;
-    box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.2);
+    border-color: var(--color-gold-light, #F2E8C4);
+    box-shadow: 0 4px 10px rgba(212, 175, 55, 0.2);
   }
 
-  .select-icon {
+  .select option {
+    background: var(--color-bg-card, #141414);
+    color: var(--color-fg, #F2F0E4);
+  }
+
+  .select-arrow {
     position: absolute;
-    right: 10px;
+    right: 12px;
     top: 50%;
     transform: translateY(-50%);
-    width: 16px;
-    height: 16px;
-    color: rgba(255, 255, 255, 0.5);
+    font-size: 8px;
+    color: var(--color-gold, #D4AF37);
     pointer-events: none;
   }
 
-  /* Inputs */
   .input {
-    width: 100%;
-    padding: 10px 12px;
-    background: rgba(255, 255, 255, 0.05);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    border-radius: 8px;
-    font-size: 13px;
-    color: white;
-    transition: all 0.2s;
-    box-sizing: border-box;
+    flex: 1;
+    padding: 12px;
+    background: transparent;
+    border: none;
+    border-bottom: 2px solid var(--color-gold, #D4AF37);
+    font-family: var(--font-body, 'Josefin Sans', sans-serif);
+    font-size: 12px;
+    color: var(--color-fg, #F2F0E4);
+    letter-spacing: 0.05em;
+    transition: all 0.3s ease;
+  }
+
+  .input::placeholder {
+    color: var(--color-fg-muted, #888888);
   }
 
   .input:focus {
     outline: none;
-    border-color: #6366f1;
-    box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.2);
-    background: rgba(255, 255, 255, 0.08);
+    border-color: var(--color-gold-light, #F2E8C4);
+    box-shadow: 0 4px 10px rgba(212, 175, 55, 0.2);
   }
 
   .key-input-group {
@@ -605,21 +637,21 @@
     gap: 8px;
   }
 
-  .icon-btn {
-    background: rgba(255, 255, 255, 0.05);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    border-radius: 8px;
-    padding: 0 12px;
+  .toggle-visibility {
+    background: transparent;
+    border: 1px solid rgba(212, 175, 55, 0.3);
+    padding: 0 14px;
     cursor: pointer;
     font-size: 14px;
-    transition: all 0.2s;
+    color: var(--color-gold, #D4AF37);
+    transition: all 0.2s ease;
   }
 
-  .icon-btn:hover {
-    background: rgba(255, 255, 255, 0.1);
+  .toggle-visibility:hover {
+    background: rgba(212, 175, 55, 0.1);
+    border-color: var(--color-gold, #D4AF37);
   }
 
-  /* Buttons */
   .button-row {
     display: flex;
     gap: 12px;
@@ -627,12 +659,13 @@
   }
 
   .btn {
-    padding: 10px 16px;
-    border-radius: 8px;
-    font-size: 13px;
+    padding: 12px 20px;
+    font-family: var(--font-body, 'Josefin Sans', sans-serif);
+    font-size: 11px;
     font-weight: 500;
+    letter-spacing: 0.15em;
     cursor: pointer;
-    transition: all 0.2s;
+    transition: all 0.3s ease;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -640,61 +673,78 @@
   }
 
   .btn.primary {
-    background: #6366f1;
-    color: white;
-    border: none;
+    background: transparent;
+    color: var(--color-gold, #D4AF37);
+    border: 2px solid var(--color-gold, #D4AF37);
     flex: 1;
   }
 
   .btn.primary:hover:not(:disabled) {
-    background: #4f46e5;
-    box-shadow: 0 0 15px rgba(99, 102, 241, 0.4);
+    background: var(--color-gold, #D4AF37);
+    color: var(--color-bg, #0A0A0A);
+    box-shadow: 0 0 20px rgba(212, 175, 55, 0.4);
   }
 
   .btn.secondary {
-    background: rgba(255, 255, 255, 0.05);
-    color: white;
-    border: 1px solid rgba(255, 255, 255, 0.1);
+    background: transparent;
+    color: var(--color-fg-muted, #888888);
+    border: 1px solid rgba(212, 175, 55, 0.2);
   }
 
   .btn.secondary:hover:not(:disabled) {
-    background: rgba(255, 255, 255, 0.1);
+    color: var(--color-gold, #D4AF37);
+    border-color: var(--color-gold, #D4AF37);
   }
 
   .btn:disabled {
-    opacity: 0.5;
+    opacity: 0.4;
     cursor: not-allowed;
   }
 
   .instructions-card {
-    background: rgba(99, 102, 241, 0.1);
-    border: 1px solid rgba(99, 102, 241, 0.2);
-    border-radius: 10px;
+    background: var(--color-bg-card, #141414);
+    border: 1px solid rgba(212, 175, 55, 0.3);
     padding: 16px;
     margin-bottom: 20px;
   }
 
-  .instructions-title {
-    font-size: 13px;
-    font-weight: 600;
-    color: rgba(255, 255, 255, 0.9);
-    margin: 0 0 12px 0;
+  .card-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 12px;
+    font-size: 10px;
+    letter-spacing: 0.15em;
+    color: var(--color-gold, #D4AF37);
+  }
+
+  .card-diamond {
+    font-size: 12px;
   }
 
   .instructions-list {
     margin: 0;
-    padding-left: 20px;
-    font-size: 12px;
-    color: rgba(255, 255, 255, 0.7);
+    padding: 0;
+    list-style: none;
+    font-size: 10px;
+    color: var(--color-fg-muted, #888888);
     line-height: 1.8;
   }
 
   .instructions-list li {
+    display: flex;
+    gap: 8px;
     margin-bottom: 4px;
   }
 
+  .step-num {
+    font-family: var(--font-display, 'Marcellus', serif);
+    color: var(--color-gold, #D4AF37);
+    min-width: 24px;
+  }
+
   .instructions-list a {
-    color: #6366f1;
+    color: var(--color-gold, #D4AF37);
     text-decoration: none;
   }
 
@@ -703,86 +753,97 @@
   }
 
   .instructions-list kbd {
-    background: rgba(255, 255, 255, 0.1);
-    border: 1px solid rgba(255, 255, 255, 0.2);
-    border-radius: 4px;
-    padding: 2px 6px;
-    font-family: 'SF Mono', 'Menlo', monospace;
-    font-size: 11px;
+    background: rgba(212, 175, 55, 0.1);
+    border: 1px solid rgba(212, 175, 55, 0.3);
+    padding: 1px 4px;
+    font-family: monospace;
+    font-size: 9px;
+    color: var(--color-fg, #F2F0E4);
   }
 
   .instructions-list code {
-    background: rgba(255, 255, 255, 0.1);
-    border-radius: 4px;
-    padding: 2px 6px;
-    font-family: 'SF Mono', 'Menlo', monospace;
-    font-size: 11px;
-    color: #a78bfa;
+    background: rgba(212, 175, 55, 0.1);
+    padding: 1px 4px;
+    font-family: monospace;
+    font-size: 9px;
+    color: var(--color-gold, #D4AF37);
   }
 
   .instructions-list strong {
-    color: rgba(255, 255, 255, 0.9);
+    color: var(--color-fg, #F2F0E4);
   }
 
   .key-preview {
-    margin-top: 24px;
+    margin-top: 20px;
     padding: 12px;
-    background: rgba(0, 0, 0, 0.2);
-    border-radius: 8px;
-    border: 1px solid rgba(255, 255, 255, 0.05);
+    background: var(--color-bg-card, #141414);
+    border: 1px solid rgba(212, 175, 55, 0.2);
   }
 
-  .key-preview .label {
-    font-size: 11px;
-    color: rgba(255, 255, 255, 0.4);
+  .preview-label {
+    font-size: 9px;
+    color: var(--color-fg-muted, #888888);
     display: block;
     margin-bottom: 4px;
+    letter-spacing: 0.15em;
   }
 
   .masked-key {
-    font-family: 'SF Mono', 'Menlo', monospace;
-    font-size: 12px;
-    color: rgba(255, 255, 255, 0.8);
+    font-family: monospace;
+    font-size: 11px;
+    color: var(--color-fg, #F2F0E4);
     word-break: break-all;
   }
 
-  /* About Tab */
-  .logo-placeholder {
-    width: 64px;
-    height: 64px;
-    background: linear-gradient(135deg, #6366f1 0%, #a855f7 100%);
-    border-radius: 16px;
+  .about-header {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin-bottom: 20px;
+  }
+
+  .logo-diamond {
+    width: 50px;
+    height: 50px;
+    background: var(--color-gold, #D4AF37);
+    transform: rotate(45deg);
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 20px;
-    font-weight: 700;
-    color: white;
-    margin: 0 auto 16px;
-    box-shadow: 0 0 20px rgba(99, 102, 241, 0.3);
+    margin-bottom: 16px;
+    box-shadow: 0 0 20px rgba(212, 175, 55, 0.4);
+  }
+
+  .logo-diamond span {
+    transform: rotate(-45deg);
+    font-family: var(--font-display, 'Marcellus', serif);
+    font-size: 14px;
+    color: var(--color-bg, #0A0A0A);
+    letter-spacing: 0.1em;
   }
 
   .app-name {
-    font-size: 20px;
-    font-weight: 600;
-    margin: 0 0 4px 0;
-    color: white;
+    font-family: var(--font-display, 'Marcellus', serif);
+    font-size: 18px;
+    font-weight: 400;
+    margin: 0 0 8px 0;
+    color: var(--color-gold, #D4AF37);
+    letter-spacing: 0.2em;
   }
 
   .version {
-    font-size: 12px;
-    color: rgba(255, 255, 255, 0.5);
-    background: rgba(255, 255, 255, 0.1);
-    padding: 2px 8px;
-    border-radius: 12px;
+    font-size: 9px;
+    color: var(--color-fg-muted, #888888);
+    letter-spacing: 0.2em;
   }
 
   .about-description {
-    color: rgba(255, 255, 255, 0.6);
-    font-size: 13px;
-    line-height: 1.5;
-    margin: 24px 0;
-    max-width: 240px;
+    color: var(--color-fg-muted, #888888);
+    font-size: 11px;
+    line-height: 1.6;
+    margin: 0 0 24px 0;
+    max-width: 220px;
+    letter-spacing: 0.05em;
   }
 
   .links {
@@ -796,58 +857,68 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 8px;
-    padding: 10px;
-    background: rgba(255, 255, 255, 0.05);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    border-radius: 8px;
-    color: white;
+    gap: 10px;
+    padding: 12px;
+    background: transparent;
+    border: 1px solid rgba(212, 175, 55, 0.3);
+    color: var(--color-fg, #F2F0E4);
     text-decoration: none;
-    font-size: 13px;
-    font-weight: 500;
-    transition: all 0.2s;
+    font-size: 10px;
+    letter-spacing: 0.15em;
+    transition: all 0.3s ease;
   }
 
   .link-btn:hover {
-    background: rgba(255, 255, 255, 0.1);
-    transform: translateY(-1px);
+    border-color: var(--color-gold, #D4AF37);
+    color: var(--color-gold, #D4AF37);
+    box-shadow: 0 0 15px rgba(212, 175, 55, 0.2);
   }
 
   .link-btn.secondary {
-    background: transparent;
-    border-color: transparent;
-    color: rgba(255, 255, 255, 0.6);
+    border-color: rgba(212, 175, 55, 0.15);
+    color: var(--color-fg-muted, #888888);
   }
 
   .link-btn.secondary:hover {
-    background: rgba(255, 255, 255, 0.05);
-    color: white;
+    border-color: rgba(212, 175, 55, 0.3);
+    color: var(--color-fg, #F2F0E4);
   }
 
-  .link-icon {
-    width: 18px;
-    height: 18px;
+  .link-diamond {
+    font-size: 10px;
+    color: var(--color-gold, #D4AF37);
   }
 
   .credits {
     margin-top: auto;
     padding-top: 24px;
-    font-size: 11px;
-    color: rgba(255, 255, 255, 0.3);
+    display: flex;
+    align-items: center;
+    gap: 12px;
   }
 
-  /* Toast */
+  .credits-line {
+    width: 20px;
+    height: 1px;
+    background: rgba(212, 175, 55, 0.3);
+  }
+
+  .credits p {
+    font-size: 8px;
+    color: var(--color-fg-muted, #888888);
+    letter-spacing: 0.2em;
+    margin: 0;
+  }
+
   .toast {
     position: absolute;
     bottom: 20px;
     left: 50%;
     transform: translateX(-50%);
-    padding: 10px 20px;
-    border-radius: 20px;
-    font-size: 13px;
-    font-weight: 500;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
-    animation: slideUp 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    padding: 10px 24px;
+    font-size: 10px;
+    letter-spacing: 0.15em;
+    animation: slideUp 0.3s ease;
     z-index: 10;
   }
 
@@ -857,21 +928,12 @@
   }
 
   .toast.success {
-    background: #10b981;
-    color: white;
+    background: var(--color-gold, #D4AF37);
+    color: var(--color-bg, #0A0A0A);
   }
 
   .toast.error {
-    background: #ef4444;
-    color: white;
-  }
-
-  .spinner-sm {
-    width: 16px;
-    height: 16px;
-    border: 2px solid rgba(255, 255, 255, 0.3);
-    border-top-color: white;
-    border-radius: 50%;
-    animation: spin 1s linear infinite;
+    background: var(--color-bronze, #CD7F32);
+    color: var(--color-bg, #0A0A0A);
   }
 </style>

@@ -1,10 +1,37 @@
+# OS
 .DS_Store
+
+# Dependencies
 node_modules
+
+# Build
 /build
 /.svelte-kit
 /package
+vite.config.js.timestamp-*
+vite.config.ts.timestamp-*
+
+# Environment
 .env
 .env.*
 !.env.example
-vite.config.js.timestamp-*
-vite.config.ts.timestamp-*
+
+# IDE
+.vscode
+.idea
+
+# AI assistants
+.claude
+.sisyphus
+.cursor
+.aider*
+.continue
+.copilot
+
+# Rust
+/src-tauri/target
+*.rs.bk
+
+# Logs
+*.log
+npm-debug.log*

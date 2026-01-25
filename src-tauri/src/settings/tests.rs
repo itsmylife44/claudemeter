@@ -7,6 +7,7 @@ fn test_default_settings() {
     assert_eq!(settings.refresh_interval_seconds, 300);
     assert!(settings.show_notifications);
     assert!(!settings.persistent_popover);
+    assert!(!settings.compact_view);
 }
 
 #[test]
@@ -32,6 +33,7 @@ fn test_settings_serialization() {
         refresh_interval_seconds: 120,
         show_notifications: false,
         persistent_popover: true,
+        compact_view: true,
     };
 
     let json = serde_json::to_string(&settings).unwrap();
@@ -41,4 +43,5 @@ fn test_settings_serialization() {
     assert_eq!(deserialized.refresh_interval_seconds, 120);
     assert!(!deserialized.show_notifications);
     assert!(deserialized.persistent_popover);
+    assert!(deserialized.compact_view);
 }

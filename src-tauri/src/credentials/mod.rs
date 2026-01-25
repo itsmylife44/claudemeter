@@ -3,7 +3,7 @@ use keyring::Entry;
 #[cfg(test)]
 mod tests;
 
-const SERVICE_NAME: &str = "usage4claude";
+const SERVICE_NAME: &str = "claudemeter";
 const ACCOUNT_NAME: &str = "session_key";
 
 #[derive(Debug)]

@@ -22,25 +22,25 @@
   const offset = $derived(circumference - (Math.min(percentage, 100) / 100) * circumference);
   const displayColor = $derived(color ?? getColorFromPercentage(percentage));
 
-  const colorClasses: Record<IconColor, string> = {
-    green: 'stroke-green',
-    orange: 'stroke-orange',
-    red: 'stroke-red'
+  const colorValues: Record<IconColor, string> = {
+    gold: '#D4AF37',
+    bronze: '#CD7F32',
+    copper: '#8B4513'
   };
 
-  const textColorClasses: Record<IconColor, string> = {
-    green: 'text-green',
-    orange: 'text-orange',
-    red: 'text-red'
+  const glowValues: Record<IconColor, string> = {
+    gold: 'drop-shadow(0 0 8px rgba(212, 175, 55, 0.6)) drop-shadow(0 0 20px rgba(212, 175, 55, 0.3))',
+    bronze: 'drop-shadow(0 0 8px rgba(205, 127, 50, 0.6)) drop-shadow(0 0 20px rgba(205, 127, 50, 0.3))',
+    copper: 'drop-shadow(0 0 8px rgba(139, 69, 19, 0.6)) drop-shadow(0 0 20px rgba(139, 69, 19, 0.3))'
   };
 
-  const fontSize = $derived(Math.max(size * 0.28, 10));
+  const fontSize = $derived(Math.max(size * 0.24, 10));
 </script>
 
 <div class="progress-ring" style="width: {size}px; height: {size}px;">
-  <svg width={size} height={size} class="transform -rotate-90">
+  <svg width={size} height={size}>
     <circle
-      class="stroke-bg"
+      class="track"
       fill="none"
       stroke-width={strokeWidth}
       r={radius}
@@ -48,19 +48,32 @@
       cy={size / 2}
     />
     <circle
-      class="{colorClasses[displayColor]} glow-effect"
+      class="progress"
       fill="none"
+      stroke={colorValues[displayColor]}
       stroke-width={strokeWidth}
-      stroke-linecap="round"
+      stroke-linecap="square"
       r={radius}
       cx={size / 2}
       cy={size / 2}
-      style="stroke-dasharray: {circumference}; stroke-dashoffset: {offset};"
+      style="
+        stroke-dasharray: {circumference}; 
+        stroke-dashoffset: {offset};
+        filter: {glowValues[displayColor]};
+      "
+    />
+    <circle
+      class="outer-ring"
+      fill="none"
+      stroke-width="1"
+      r={radius + strokeWidth / 2 + 4}
+      cx={size / 2}
+      cy={size / 2}
     />
   </svg>
   {#if showLabel}
     <div class="label-container">
-      <span class="percentage {textColorClasses[displayColor]}" style="font-size: {fontSize}px">{percentage}%</span>
+      <span class="percentage" style="font-size: {fontSize}px; color: {colorValues[displayColor]}">{percentage}%</span>
     </div>
   {/if}
 </div>
@@ -73,35 +86,19 @@
 
   svg {
     transform: rotate(-90deg);
-    overflow: visible; /* Allow glow to spill out */
+    overflow: visible;
   }
 
-  .stroke-bg {
-    stroke: rgba(255, 255, 255, 0.08);
+  .track {
+    stroke: rgba(212, 175, 55, 0.15);
   }
 
-  /* Modern Palette - slightly brighter for better visibility */
-  .stroke-green { stroke: #4ade80; }
-  .stroke-orange { stroke: #fbbf24; }
-  .stroke-red { stroke: #fb7185; }
+  .outer-ring {
+    stroke: rgba(212, 175, 55, 0.2);
+  }
 
-  .text-green { color: #4ade80; }
-  .text-orange { color: #fbbf24; }
-  .text-red { color: #fb7185; }
-
-  /* Glow Effects - enhanced */
-  .glow-effect {
-    transition: stroke-dashoffset 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
-  }
-  
-  .stroke-green.glow-effect { 
-    filter: drop-shadow(0 0 6px rgba(74, 222, 128, 0.5)) drop-shadow(0 0 2px rgba(74, 222, 128, 0.3)); 
-  }
-  .stroke-orange.glow-effect { 
-    filter: drop-shadow(0 0 6px rgba(251, 191, 36, 0.5)) drop-shadow(0 0 2px rgba(251, 191, 36, 0.3)); 
-  }
-  .stroke-red.glow-effect { 
-    filter: drop-shadow(0 0 6px rgba(251, 113, 133, 0.5)) drop-shadow(0 0 2px rgba(251, 113, 133, 0.3)); 
+  .progress {
+    transition: stroke-dashoffset 0.5s cubic-bezier(0.4, 0, 0.2, 1);
   }
 
   .label-container {
@@ -113,8 +110,8 @@
   }
 
   .percentage {
-    font-weight: 700;
-    letter-spacing: -0.03em;
-    text-shadow: 0 1px 8px rgba(0,0,0,0.3);
+    font-family: var(--font-display, 'Marcellus', serif);
+    font-weight: 400;
+    letter-spacing: 0.05em;
   }
 </style>

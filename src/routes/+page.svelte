@@ -19,6 +19,7 @@
   let error = $state<string | null>(null);
   let refreshInterval: ReturnType<typeof setInterval> | null = null;
   let persistentPopover = $state(false);
+  let compactView = $state(false);
 
   function getRefreshIntervalMs(maxPercentage: number): number {
     if (maxPercentage >= 80) return 60_000;
@@ -61,10 +62,12 @@
 
   async function loadSettings() {
     try {
-      const settings = await invoke<{ persistent_popover: boolean }>('get_settings');
+      const settings = await invoke<{ persistent_popover: boolean; compact_view: boolean }>('get_settings');
       persistentPopover = settings.persistent_popover;
+      compactView = settings.compact_view;
     } catch {
       persistentPopover = false;
+      compactView = false;
     }
   }
 
@@ -177,6 +180,7 @@
       {usageState} 
       {loading} 
       {error}
+      compact={compactView}
       onRefresh={handleRefresh}
       onSettings={handleSettings}
     />
