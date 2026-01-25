@@ -15,10 +15,16 @@ vi.mock('@tauri-apps/api/core', () => ({
         return Promise.resolve('1.0.0');
       case 'get_stored_session_key':
         return Promise.resolve(null);
+      case 'open_login_window':
+        return Promise.resolve();
       default:
         return Promise.resolve();
     }
   }),
+}));
+
+vi.mock('@tauri-apps/api/event', () => ({
+  listen: vi.fn().mockResolvedValue(() => {}),
 }));
 
 describe('Settings', () => {
@@ -30,7 +36,7 @@ describe('Settings', () => {
   it('shows all tabs', () => {
     render(Settings);
     expect(screen.getByText('General')).toBeInTheDocument();
-    expect(screen.getByText('Authentication')).toBeInTheDocument();
+    expect(screen.getByText('Account')).toBeInTheDocument();
     expect(screen.getByText('About')).toBeInTheDocument();
   });
 
@@ -42,7 +48,7 @@ describe('Settings', () => {
 
   it('switches to authentication tab', async () => {
     render(Settings);
-    await fireEvent.click(screen.getByText('Authentication'));
+    await fireEvent.click(screen.getByText('Account'));
     expect(screen.getByText('Session Key')).toBeInTheDocument();
   });
 
@@ -57,8 +63,9 @@ describe('Settings', () => {
     const onClose = vi.fn();
     render(Settings, { props: { onClose } });
     
-    const closeButton = screen.getByText('×');
-    await fireEvent.click(closeButton);
+    const closeButton = document.querySelector('.close-btn');
+    expect(closeButton).toBeInTheDocument();
+    await fireEvent.click(closeButton!);
     
     expect(onClose).toHaveBeenCalled();
   });
@@ -70,9 +77,9 @@ describe('Settings', () => {
     expect(screen.getByText('10 minutes')).toBeInTheDocument();
   });
 
-  it('shows API disclaimer in about tab', async () => {
+  it('shows about info in about tab', async () => {
     render(Settings);
     await fireEvent.click(screen.getByText('About'));
-    expect(screen.getByText(/unofficial API/)).toBeInTheDocument();
+    expect(screen.getByText(/Made with/)).toBeInTheDocument();
   });
 });

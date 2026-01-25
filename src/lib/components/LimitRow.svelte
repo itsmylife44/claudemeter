@@ -16,8 +16,8 @@
   <div class="ring-container">
     <ProgressRing 
       percentage={limit.percentage} 
-      size={40} 
-      strokeWidth={4}
+      size={36} 
+      strokeWidth={3}
       {color}
       showLabel={false}
     />
@@ -26,10 +26,11 @@
     <div class="name">{displayName}</div>
     <div class="details">
       <span class="percentage" class:green={color === 'green'} class:orange={color === 'orange'} class:red={color === 'red'}>
-        {limit.percentage}%
+        {limit.percentage}% used
       </span>
       {#if limit.reset_time}
-        <span class="reset">resets in {limit.reset_time}</span>
+        <span class="separator">•</span>
+        <span class="reset">Resets in {limit.reset_time}</span>
       {/if}
     </div>
   </div>
@@ -40,48 +41,66 @@
     display: flex;
     align-items: center;
     gap: 12px;
-    padding: 8px 0;
+    padding: 10px 12px;
+    margin-bottom: 8px;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    border-radius: 12px;
+    transition: all 0.2s ease;
+  }
+
+  .limit-row:hover {
+    background: rgba(255, 255, 255, 0.06);
+    border-color: rgba(255, 255, 255, 0.1);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
   }
 
   .ring-container {
     flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
   }
 
   .info {
     flex: 1;
     min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
   }
 
   .name {
     font-weight: 500;
-    font-size: 14px;
-    color: #1f2937;
+    font-size: 13px;
+    color: rgba(255, 255, 255, 0.9);
+    letter-spacing: 0.01em;
   }
 
   .details {
     display: flex;
-    gap: 8px;
-    font-size: 12px;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
   .percentage {
     font-weight: 600;
   }
 
-  .percentage.green { color: #22c55e; }
-  .percentage.orange { color: #f97316; }
-  .percentage.red { color: #ef4444; }
+  .percentage.green { color: #4ade80; text-shadow: 0 0 10px rgba(74, 222, 128, 0.3); }
+  .percentage.orange { color: #fbbf24; text-shadow: 0 0 10px rgba(251, 191, 36, 0.3); }
+  .percentage.red { color: #f87171; text-shadow: 0 0 10px rgba(248, 113, 113, 0.3); }
 
-  .reset {
-    color: #6b7280;
+  .separator {
+    color: rgba(255, 255, 255, 0.2);
   }
 
-  @media (prefers-color-scheme: dark) {
-    .name {
-      color: #f3f4f6;
-    }
-    .reset {
-      color: #9ca3af;
-    }
+  .reset {
+    color: rgba(255, 255, 255, 0.5);
   }
 </style>

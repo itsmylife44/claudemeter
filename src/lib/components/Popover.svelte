@@ -1,7 +1,7 @@
 <script lang="ts">
   import type { UsageState } from '$lib/types/usage';
   import ProgressRing from './ProgressRing.svelte';
-  import LimitRow from './LimitRow.svelte';
+  import { getLimitDisplayName } from '$lib/types/usage';
 
   interface Props {
     usageState: UsageState | null;
@@ -19,135 +19,180 @@
     onSettings
   }: Props = $props();
 
-  const mostUrgent = $derived(usageState?.most_urgent);
   const limits = $derived(usageState?.limits ?? []);
 </script>
 
 <div class="popover">
-  <header class="header">
-    <h1 class="title">Usage4Claude</h1>
-    <div class="actions">
-      <button class="icon-btn" onclick={onRefresh} disabled={loading} title="Refresh">
-        <svg class="icon" class:spinning={loading} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <path d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-        </svg>
-      </button>
-      <button class="icon-btn" onclick={onSettings} title="Settings">
-        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <circle cx="12" cy="12" r="3" />
-          <path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-2 2 2 2 0 01-2-2v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83 0 2 2 0 010-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 01-2-2 2 2 0 012-2h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 010-2.83 2 2 0 012.83 0l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 012-2 2 2 0 012 2v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 0 2 2 0 010 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 012 2 2 2 0 01-2 2h-.09a1.65 1.65 0 00-1.51 1z" />
-        </svg>
-      </button>
-    </div>
-  </header>
-
   {#if error}
-    <div class="error">
-      <p>{error}</p>
+    <div class="error-row">
+      <span class="error-icon">⚠️</span>
+      <span class="error-msg">{error}</span>
       <button class="retry-btn" onclick={onRefresh}>Retry</button>
     </div>
   {:else if !usageState}
-    <div class="loading">
+    <div class="loading-row">
       <div class="spinner"></div>
-      <p>Loading usage data...</p>
+      <span>Syncing...</span>
     </div>
   {:else}
     <div class="content">
-      <div class="org-name">{usageState.organization_name}</div>
-      
-      {#if mostUrgent}
-        <div class="primary-ring">
-          <ProgressRing percentage={mostUrgent.percentage} size={120} strokeWidth={10} />
-          {#if mostUrgent.reset_time}
-            <div class="reset-info">Resets in {mostUrgent.reset_time}</div>
-          {/if}
-        </div>
-      {/if}
-
-      <div class="limits-list">
+      <div class="limits-section">
         {#each limits as limit (limit.limit_type)}
-          <LimitRow {limit} />
+          <div class="limit-item">
+            <span class="limit-name">{getLimitDisplayName(limit.limit_type)}</span>
+            <ProgressRing percentage={limit.percentage} size={36} strokeWidth={3} />
+            {#if limit.reset_time}
+              <span class="reset-time">{limit.reset_time}</span>
+            {/if}
+          </div>
         {/each}
       </div>
 
-      {#if usageState.extra_usage}
-        <div class="extra-usage">
-          <div class="extra-label">Extra Usage</div>
-          <div class="extra-details">
-            {#if usageState.extra_usage.balance_formatted}
-              <span class="balance">{usageState.extra_usage.balance_formatted} remaining</span>
-            {/if}
-            {#if usageState.extra_usage.limit_formatted}
-              <span class="limit">of {usageState.extra_usage.limit_formatted}</span>
-            {/if}
-          </div>
-        </div>
-      {/if}
+      <div class="actions">
+        <button class="icon-btn" onclick={onRefresh} disabled={loading} title="Refresh">
+          <svg class="icon" class:spinning={loading} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+          </svg>
+        </button>
+        <button class="icon-btn" onclick={onSettings} title="Settings">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+          </svg>
+        </button>
+      </div>
     </div>
   {/if}
-
-  <footer class="footer">
-    <span class="last-updated">
-      {#if usageState?.last_updated}
-        Updated: {new Date(usageState.last_updated).toLocaleTimeString()}
-      {/if}
-    </span>
-  </footer>
 </div>
 
 <style>
-  .popover {
-    width: 320px;
-    background: #ffffff;
-    border-radius: 12px;
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
-    overflow: hidden;
-    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  }
-
-  .header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 16px;
-    border-bottom: 1px solid #e5e7eb;
-  }
-
-  .title {
-    font-size: 16px;
-    font-weight: 600;
+  :global(body) {
     margin: 0;
-    color: #1f2937;
+    padding: 0;
+    background: transparent;
+    color: white;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .popover {
+    width: 100%;
+    height: 100vh;
+    background: linear-gradient(135deg, rgba(15, 15, 20, 0.95) 0%, rgba(10, 10, 14, 0.98) 100%);
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+    display: flex;
+    align-items: center;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: 
+      0 20px 40px rgba(0, 0, 0, 0.4),
+      0 0 0 1px rgba(255, 255, 255, 0.05) inset;
+    animation: popoverIn 0.2s ease-out;
+  }
+
+  @keyframes popoverIn {
+    from {
+      opacity: 0;
+      transform: translateY(-4px) scale(0.98);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+
+  .content {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    height: 100%;
+    padding: 0 14px;
+    gap: 10px;
+  }
+
+  .limits-section {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 10px;
+    flex: 1;
+    justify-content: center;
+  }
+
+  .limit-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    padding: 8px 18px;
+    background: rgba(255, 255, 255, 0.03);
+    border-radius: 10px;
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    min-width: 75px;
+    transition: all 0.2s ease;
+  }
+
+  .limit-item:hover {
+    background: rgba(255, 255, 255, 0.06);
+    border-color: rgba(255, 255, 255, 0.1);
+    transform: translateY(-1px);
+  }
+
+  .limit-name {
+    font-size: 9px;
+    color: rgba(255, 255, 255, 0.5);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    font-weight: 600;
+  }
+
+  .reset-time {
+    font-size: 8px;
+    color: rgba(255, 255, 255, 0.35);
+    margin-top: -1px;
   }
 
   .actions {
     display: flex;
-    gap: 8px;
+    flex-direction: column;
+    gap: 4px;
+    flex-shrink: 0;
   }
 
   .icon-btn {
-    background: none;
-    border: none;
-    padding: 6px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    padding: 8px;
     cursor: pointer;
-    border-radius: 6px;
-    color: #6b7280;
-    transition: background-color 0.2s, color 0.2s;
+    border-radius: 8px;
+    color: rgba(255, 255, 255, 0.5);
+    transition: all 0.2s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
   }
 
   .icon-btn:hover {
-    background: #f3f4f6;
-    color: #1f2937;
+    background: rgba(255, 255, 255, 0.1);
+    border-color: rgba(255, 255, 255, 0.15);
+    color: white;
+    transform: translateY(-1px);
+  }
+
+  .icon-btn:active {
+    transform: translateY(0);
   }
 
   .icon-btn:disabled {
-    opacity: 0.5;
+    opacity: 0.4;
     cursor: not-allowed;
+    transform: none;
   }
 
   .icon {
-    width: 20px;
-    height: 20px;
+    width: 15px;
+    height: 15px;
   }
 
   .icon.spinning {
@@ -159,145 +204,50 @@
     to { transform: rotate(360deg); }
   }
 
-  .content {
-    padding: 16px;
-  }
-
-  .org-name {
-    text-align: center;
-    font-size: 12px;
-    color: #6b7280;
-    margin-bottom: 16px;
-  }
-
-  .primary-ring {
+  .loading-row, .error-row {
     display: flex;
-    flex-direction: column;
     align-items: center;
-    margin-bottom: 20px;
-  }
-
-  .reset-info {
-    margin-top: 8px;
-    font-size: 12px;
-    color: #6b7280;
-  }
-
-  .limits-list {
-    border-top: 1px solid #e5e7eb;
-    padding-top: 12px;
-  }
-
-  .extra-usage {
-    margin-top: 12px;
-    padding-top: 12px;
-    border-top: 1px solid #e5e7eb;
-  }
-
-  .extra-label {
-    font-size: 12px;
-    font-weight: 500;
-    color: #6b7280;
-    margin-bottom: 4px;
-  }
-
-  .extra-details {
-    font-size: 14px;
-  }
-
-  .balance {
-    color: #22c55e;
-    font-weight: 500;
-  }
-
-  .limit {
-    color: #6b7280;
-    margin-left: 4px;
-  }
-
-  .loading, .error {
-    padding: 40px 16px;
-    text-align: center;
+    justify-content: center;
+    gap: 12px;
+    width: 100%;
+    padding: 0 16px;
   }
 
   .spinner {
-    width: 32px;
-    height: 32px;
-    border: 3px solid #e5e7eb;
-    border-top-color: #3b82f6;
+    width: 20px;
+    height: 20px;
+    border: 2px solid rgba(255, 255, 255, 0.1);
+    border-top-color: #6366f1;
     border-radius: 50%;
     animation: spin 1s linear infinite;
-    margin: 0 auto 12px;
   }
 
-  .error p {
-    color: #ef4444;
-    margin-bottom: 12px;
+  .loading-row span {
+    color: rgba(255, 255, 255, 0.5);
+    font-size: 12px;
+  }
+
+  .error-icon {
+    font-size: 16px;
+  }
+
+  .error-msg {
+    color: #f87171;
+    font-size: 12px;
+    flex: 1;
   }
 
   .retry-btn {
-    background: #3b82f6;
+    background: rgba(255, 255, 255, 0.1);
     color: white;
     border: none;
-    padding: 8px 16px;
+    padding: 4px 10px;
     border-radius: 6px;
     cursor: pointer;
-    font-weight: 500;
+    font-size: 11px;
   }
 
   .retry-btn:hover {
-    background: #2563eb;
-  }
-
-  .footer {
-    padding: 8px 16px;
-    border-top: 1px solid #e5e7eb;
-    background: #f9fafb;
-  }
-
-  .last-updated {
-    font-size: 11px;
-    color: #9ca3af;
-  }
-
-  @media (prefers-color-scheme: dark) {
-    .popover {
-      background: #1f2937;
-    }
-
-    .header {
-      border-bottom-color: #374151;
-    }
-
-    .title {
-      color: #f3f4f6;
-    }
-
-    .icon-btn {
-      color: #9ca3af;
-    }
-
-    .icon-btn:hover {
-      background: #374151;
-      color: #f3f4f6;
-    }
-
-    .org-name, .reset-info, .extra-label, .limit {
-      color: #9ca3af;
-    }
-
-    .limits-list, .extra-usage {
-      border-top-color: #374151;
-    }
-
-    .footer {
-      background: #111827;
-      border-top-color: #374151;
-    }
-
-    .spinner {
-      border-color: #374151;
-      border-top-color: #3b82f6;
-    }
+    background: rgba(255, 255, 255, 0.15);
   }
 </style>

@@ -1,7 +1,8 @@
 <script lang="ts">
   import type { AppSettings, SettingsTab } from '$lib/types';
   import { invoke } from '@tauri-apps/api/core';
-  import { onMount } from 'svelte';
+  import { listen, type UnlistenFn } from '@tauri-apps/api/event';
+  import { onMount, onDestroy } from 'svelte';
 
   interface Props {
     onClose?: () => void;
@@ -14,12 +15,15 @@
     start_on_login: false,
     refresh_interval_seconds: 300,
     show_notifications: true,
+    persistent_popover: false,
   });
   let sessionKey = $state('');
   let showKey = $state(false);
   let appVersion = $state('0.0.0');
   let saving = $state(false);
+  let loggingIn = $state(false);
   let message = $state<{ type: 'success' | 'error'; text: string } | null>(null);
+  let unlistenLoginComplete: UnlistenFn | null = null;
 
   const refreshIntervalOptions = [
     { value: 60, label: '1 minute' },
@@ -30,6 +34,15 @@
   ];
 
   onMount(async () => {
+    unlistenLoginComplete = await listen('login-complete', async () => {
+      loggingIn = false;
+      const storedKey = await invoke<string | null>('get_stored_session_key');
+      if (storedKey) {
+        sessionKey = storedKey;
+        message = { type: 'success', text: 'Logged in successfully' };
+      }
+    });
+
     try {
       settings = await invoke('get_settings');
       appVersion = await invoke('get_app_version');
@@ -42,13 +55,28 @@
     }
   });
 
+  onDestroy(() => {
+    unlistenLoginComplete?.();
+  });
+
+  async function openLoginWindow() {
+    loggingIn = true;
+    message = null;
+    try {
+      await invoke('open_login_window');
+    } catch (e) {
+      message = { type: 'error', text: `Failed to open login: ${e}` };
+      loggingIn = false;
+    }
+  }
+
   async function saveSettings() {
     saving = true;
     message = null;
     try {
       await invoke('save_settings', { settings });
       message = { type: 'success', text: 'Settings saved' };
-      setTimeout(() => message = null, 2000);
+      setTimeout(() => { message = null; }, 2000);
     } catch (e) {
       message = { type: 'error', text: `Failed to save: ${e}` };
     } finally {
@@ -63,7 +91,7 @@
     try {
       await invoke('save_session_key', { key: sessionKey });
       message = { type: 'success', text: 'Session key saved' };
-      setTimeout(() => message = null, 2000);
+      setTimeout(() => { message = null; }, 2000);
     } catch (e) {
       message = { type: 'error', text: `Failed to save: ${e}` };
     } finally {
@@ -78,7 +106,7 @@
       await invoke('clear_session_key');
       sessionKey = '';
       message = { type: 'success', text: 'Session key cleared' };
-      setTimeout(() => message = null, 2000);
+      setTimeout(() => { message = null; }, 2000);
     } catch (e) {
       message = { type: 'error', text: `Failed to clear: ${e}` };
     } finally {
@@ -93,10 +121,17 @@
 </script>
 
 <div class="settings">
+  <div class="ambient-glow top"></div>
+  <div class="ambient-glow bottom"></div>
+
   <header class="header">
     <h1 class="title">Settings</h1>
     {#if onClose}
-      <button class="close-btn" onclick={onClose}>×</button>
+      <button class="close-btn" onclick={onClose} title="Close">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
     {/if}
   </header>
 
@@ -113,7 +148,7 @@
       class:active={activeTab === 'authentication'}
       onclick={() => activeTab = 'authentication'}
     >
-      Authentication
+      Account
     </button>
     <button 
       class="tab" 
@@ -127,50 +162,100 @@
   <div class="content">
     {#if activeTab === 'general'}
       <div class="tab-content">
-        <div class="setting-row">
-          <label class="setting-label">
-            <input 
-              type="checkbox" 
-              bind:checked={settings.start_on_login}
-              onchange={saveSettings}
-            />
-            <span>Start on login</span>
-          </label>
-          <p class="setting-description">Automatically launch when you log in</p>
-        </div>
+        <div class="setting-group">
+          <div class="setting-row">
+            <div class="setting-info">
+              <span class="setting-label">Start on login</span>
+              <p class="setting-description">Automatically launch when you log in</p>
+            </div>
+            <label class="switch">
+              <input 
+                type="checkbox" 
+                bind:checked={settings.start_on_login}
+                onchange={saveSettings}
+              />
+              <span class="slider"></span>
+            </label>
+          </div>
 
-        <div class="setting-row">
-          <label class="setting-label">Refresh interval</label>
-          <select 
-            class="select"
-            bind:value={settings.refresh_interval_seconds}
-            onchange={saveSettings}
-          >
-            {#each refreshIntervalOptions as option}
-              <option value={option.value}>{option.label}</option>
-            {/each}
-          </select>
-          <p class="setting-description">How often to check usage (adjusts automatically based on usage level)</p>
-        </div>
+          <div class="setting-row">
+            <div class="setting-info">
+              <span class="setting-label">Show notifications</span>
+              <p class="setting-description">Get notified when approaching limits</p>
+            </div>
+            <label class="switch">
+              <input 
+                type="checkbox" 
+                bind:checked={settings.show_notifications}
+                onchange={saveSettings}
+              />
+              <span class="slider"></span>
+            </label>
+          </div>
 
-        <div class="setting-row">
-          <label class="setting-label">
-            <input 
-              type="checkbox" 
-              bind:checked={settings.show_notifications}
-              onchange={saveSettings}
-            />
-            <span>Show notifications</span>
-          </label>
-          <p class="setting-description">Get notified when approaching usage limits</p>
+          <div class="setting-row">
+            <div class="setting-info">
+              <span class="setting-label">Keep popover open</span>
+              <p class="setting-description">Don't hide when clicking elsewhere</p>
+            </div>
+            <label class="switch">
+              <input 
+                type="checkbox" 
+                bind:checked={settings.persistent_popover}
+                onchange={saveSettings}
+              />
+              <span class="slider"></span>
+            </label>
+          </div>
+
+          <div class="setting-col">
+            <label class="setting-label" for="refresh-interval">Refresh interval</label>
+            <div class="select-wrapper">
+              <select 
+                id="refresh-interval"
+                class="select"
+                bind:value={settings.refresh_interval_seconds}
+                onchange={saveSettings}
+              >
+                {#each refreshIntervalOptions as option}
+                  <option value={option.value}>{option.label}</option>
+                {/each}
+              </select>
+              <svg class="select-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+              </svg>
+            </div>
+            <p class="setting-description">Adjusts automatically based on usage</p>
+          </div>
         </div>
       </div>
     {:else if activeTab === 'authentication'}
       <div class="tab-content">
-        <div class="setting-row">
-          <label class="setting-label">Session Key</label>
+        <div class="login-section">
+          <button 
+            class="btn primary login-btn" 
+            onclick={openLoginWindow}
+            disabled={loggingIn}
+          >
+            {#if loggingIn}
+              <div class="spinner-sm"></div>
+              Waiting...
+            {:else}
+              Sign in with Claude
+            {/if}
+          </button>
+          <p class="login-hint">Opens Claude login in a new window</p>
+        </div>
+
+        <div class="divider">
+          <span>or enter manually</span>
+        </div>
+
+        <div class="setting-col">
+          <label class="setting-label" for="session-key">Session Key</label>
           <div class="key-input-group">
             <input 
+              id="session-key"
               type={showKey ? 'text' : 'password'}
               class="input"
               placeholder="sk-ant-sid01-..."
@@ -181,8 +266,8 @@
             </button>
           </div>
           <p class="setting-description">
-            Your Claude session key from browser cookies. 
-            <a href="https://github.com/f-is-h/Usage4Claude#getting-your-session-key" target="_blank">How to find it</a>
+            Found in browser cookies. 
+            <a href="https://github.com/f-is-h/Usage4Claude#getting-your-session-key" target="_blank">Learn more</a>
           </p>
         </div>
 
@@ -197,46 +282,44 @@
 
         {#if sessionKey}
           <div class="key-preview">
-            <span class="label">Stored key:</span>
+            <span class="label">Stored key</span>
             <code class="masked-key">{maskKey(sessionKey)}</code>
           </div>
         {/if}
       </div>
     {:else if activeTab === 'about'}
-      <div class="tab-content">
+      <div class="tab-content centered">
         <div class="about-header">
+          <div class="logo-placeholder">U4C</div>
           <h2 class="app-name">Usage4Claude</h2>
           <span class="version">v{appVersion}</span>
         </div>
 
         <p class="about-description">
-          Monitor your Claude AI usage quotas from your menu bar.
+          Monitor your Claude AI usage quotas directly from your menu bar.
         </p>
 
         <div class="links">
-          <a href="https://github.com/f-is-h/Usage4Claude" target="_blank" class="link">
+          <a href="https://github.com/f-is-h/Usage4Claude" target="_blank" class="link-btn">
             <svg class="link-icon" viewBox="0 0 24 24" fill="currentColor">
               <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/>
             </svg>
             GitHub Repository
           </a>
-          <a href="https://github.com/f-is-h/Usage4Claude/issues" target="_blank" class="link">
+          <a href="https://github.com/f-is-h/Usage4Claude/issues" target="_blank" class="link-btn secondary">
             Report an Issue
           </a>
         </div>
 
         <div class="credits">
-          <p>Made with ❤️ for the Claude community</p>
-          <p class="disclaimer">
-            ⚠️ This app uses an unofficial API and may break if Anthropic changes their internal endpoints.
-          </p>
+          <p>Made with ❤️ for the community</p>
         </div>
       </div>
     {/if}
   </div>
 
   {#if message}
-    <div class="message" class:success={message.type === 'success'} class:error={message.type === 'error'}>
+    <div class="toast" class:success={message.type === 'success'} class:error={message.type === 'error'}>
       {message.text}
     </div>
   {/if}
@@ -244,12 +327,54 @@
 
 <style>
   .settings {
-    width: 400px;
-    background: #ffffff;
-    border-radius: 12px;
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+    width: 100%;
+    height: 100vh;
+    background: rgba(8, 8, 12, 0.95);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
     overflow: hidden;
-    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    color: white;
+    border-radius: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+    animation: settingsSlideIn 0.2s ease-out;
+  }
+
+  @keyframes settingsSlideIn {
+    from {
+      opacity: 0;
+      transform: translateY(-8px) scale(0.98);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+
+  .ambient-glow {
+    position: absolute;
+    width: 200px;
+    height: 200px;
+    border-radius: 50%;
+    filter: blur(80px);
+    opacity: 0.15;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .ambient-glow.top {
+    top: -100px;
+    left: -50px;
+    background: #6366f1;
+  }
+
+  .ambient-glow.bottom {
+    bottom: -100px;
+    right: -50px;
+    background: #a855f7;
   }
 
   .header {
@@ -257,174 +382,311 @@
     justify-content: space-between;
     align-items: center;
     padding: 16px 20px;
-    border-bottom: 1px solid #e5e7eb;
+    flex-shrink: 0;
+    z-index: 1;
   }
 
   .title {
     font-size: 18px;
     font-weight: 600;
     margin: 0;
-    color: #1f2937;
+    color: white;
   }
 
   .close-btn {
-    background: none;
+    background: rgba(255, 255, 255, 0.1);
     border: none;
-    font-size: 24px;
-    color: #6b7280;
+    color: rgba(255, 255, 255, 0.7);
     cursor: pointer;
-    padding: 0;
-    line-height: 1;
+    padding: 6px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
   }
 
   .close-btn:hover {
-    color: #1f2937;
+    background: rgba(255, 255, 255, 0.2);
+    color: white;
   }
 
   .tabs {
     display: flex;
-    border-bottom: 1px solid #e5e7eb;
     padding: 0 20px;
+    gap: 20px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    flex-shrink: 0;
+    z-index: 1;
   }
 
   .tab {
     background: none;
     border: none;
-    padding: 12px 16px;
-    font-size: 14px;
-    color: #6b7280;
+    padding: 12px 0;
+    font-size: 13px;
+    color: rgba(255, 255, 255, 0.5);
     cursor: pointer;
-    border-bottom: 2px solid transparent;
-    margin-bottom: -1px;
-    transition: color 0.2s, border-color 0.2s;
+    position: relative;
+    transition: color 0.2s;
+    font-weight: 500;
   }
 
   .tab:hover {
-    color: #1f2937;
+    color: rgba(255, 255, 255, 0.8);
   }
 
   .tab.active {
-    color: #3b82f6;
-    border-bottom-color: #3b82f6;
+    color: #6366f1;
+  }
+
+  .tab.active::after {
+    content: '';
+    position: absolute;
+    bottom: -1px;
+    left: 0;
+    width: 100%;
+    height: 2px;
+    background: #6366f1;
+    box-shadow: 0 0 10px rgba(99, 102, 241, 0.5);
   }
 
   .content {
     padding: 20px;
-    min-height: 300px;
+    flex: 1;
+    overflow-y: auto;
+    z-index: 1;
   }
 
   .tab-content {
-    animation: fadeIn 0.2s ease;
+    animation: fadeIn 0.3s ease;
+  }
+
+  .tab-content.centered {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
   }
 
   @keyframes fadeIn {
-    from { opacity: 0; }
-    to { opacity: 1; }
+    from { opacity: 0; transform: translateY(5px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .setting-group {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
   }
 
   .setting-row {
-    margin-bottom: 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .setting-col {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .setting-info {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
   }
 
   .setting-label {
-    display: flex;
-    align-items: center;
-    gap: 8px;
     font-size: 14px;
     font-weight: 500;
-    color: #1f2937;
-    margin-bottom: 4px;
-  }
-
-  .setting-label input[type="checkbox"] {
-    width: 16px;
-    height: 16px;
-    cursor: pointer;
+    color: rgba(255, 255, 255, 0.9);
   }
 
   .setting-description {
     font-size: 12px;
-    color: #6b7280;
-    margin: 4px 0 0 0;
+    color: rgba(255, 255, 255, 0.5);
+    margin: 0;
   }
 
   .setting-description a {
-    color: #3b82f6;
+    color: #6366f1;
+    text-decoration: none;
+  }
+
+  .setting-description a:hover {
+    text-decoration: underline;
+  }
+
+  /* Custom Switch */
+  .switch {
+    position: relative;
+    display: inline-block;
+    width: 44px;
+    height: 24px;
+  }
+
+  .switch input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+  }
+
+  .slider {
+    position: absolute;
+    cursor: pointer;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(255, 255, 255, 0.1);
+    transition: .4s;
+    border-radius: 24px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+  }
+
+  .slider:before {
+    position: absolute;
+    content: "";
+    height: 18px;
+    width: 18px;
+    left: 2px;
+    bottom: 2px;
+    background-color: white;
+    transition: .4s;
+    border-radius: 50%;
+  }
+
+  input:checked + .slider {
+    background-color: #6366f1;
+    border-color: #6366f1;
+  }
+
+  input:checked + .slider:before {
+    transform: translateX(20px);
+  }
+
+  /* Custom Select */
+  .select-wrapper {
+    position: relative;
   }
 
   .select {
     width: 100%;
-    padding: 8px 12px;
-    border: 1px solid #d1d5db;
-    border-radius: 6px;
-    font-size: 14px;
-    color: #1f2937;
-    background: #ffffff;
+    padding: 10px 12px;
+    padding-right: 32px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 8px;
+    font-size: 13px;
+    color: white;
+    appearance: none;
     cursor: pointer;
-    margin-top: 4px;
+    transition: all 0.2s;
   }
 
+  .select:hover {
+    background: rgba(255, 255, 255, 0.08);
+    border-color: rgba(255, 255, 255, 0.2);
+  }
+
+  .select:focus {
+    outline: none;
+    border-color: #6366f1;
+    box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.2);
+  }
+
+  .select-icon {
+    position: absolute;
+    right: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 16px;
+    height: 16px;
+    color: rgba(255, 255, 255, 0.5);
+    pointer-events: none;
+  }
+
+  /* Inputs */
   .input {
-    flex: 1;
-    padding: 8px 12px;
-    border: 1px solid #d1d5db;
-    border-radius: 6px;
-    font-size: 14px;
-    color: #1f2937;
+    width: 100%;
+    padding: 10px 12px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 8px;
+    font-size: 13px;
+    color: white;
+    transition: all 0.2s;
+    box-sizing: border-box;
+  }
+
+  .input:focus {
+    outline: none;
+    border-color: #6366f1;
+    box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.2);
+    background: rgba(255, 255, 255, 0.08);
   }
 
   .key-input-group {
     display: flex;
     gap: 8px;
-    margin-top: 4px;
   }
 
   .icon-btn {
-    background: #f3f4f6;
-    border: 1px solid #d1d5db;
-    border-radius: 6px;
-    padding: 8px 12px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 8px;
+    padding: 0 12px;
     cursor: pointer;
     font-size: 14px;
+    transition: all 0.2s;
   }
 
   .icon-btn:hover {
-    background: #e5e7eb;
+    background: rgba(255, 255, 255, 0.1);
   }
 
+  /* Buttons */
   .button-row {
     display: flex;
     gap: 12px;
-    margin-top: 16px;
+    margin-top: 24px;
   }
 
   .btn {
-    padding: 10px 20px;
-    border-radius: 6px;
-    font-size: 14px;
+    padding: 10px 16px;
+    border-radius: 8px;
+    font-size: 13px;
     font-weight: 500;
     cursor: pointer;
-    transition: background-color 0.2s;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
   }
 
   .btn.primary {
-    background: #3b82f6;
+    background: #6366f1;
     color: white;
     border: none;
+    flex: 1;
   }
 
   .btn.primary:hover:not(:disabled) {
-    background: #2563eb;
+    background: #4f46e5;
+    box-shadow: 0 0 15px rgba(99, 102, 241, 0.4);
   }
 
   .btn.secondary {
-    background: #ffffff;
-    color: #374151;
-    border: 1px solid #d1d5db;
+    background: rgba(255, 255, 255, 0.05);
+    color: white;
+    border: 1px solid rgba(255, 255, 255, 0.1);
   }
 
   .btn.secondary:hover:not(:disabled) {
-    background: #f3f4f6;
+    background: rgba(255, 255, 255, 0.1);
   }
 
   .btn:disabled {
@@ -432,178 +694,191 @@
     cursor: not-allowed;
   }
 
+  .login-section {
+    margin-bottom: 24px;
+    text-align: center;
+  }
+
+  .login-btn {
+    width: 100%;
+  }
+
+  .login-hint {
+    font-size: 11px;
+    color: rgba(255, 255, 255, 0.4);
+    margin-top: 8px;
+  }
+
+  .divider {
+    display: flex;
+    align-items: center;
+    margin: 24px 0;
+    color: rgba(255, 255, 255, 0.3);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  .divider::before,
+  .divider::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: rgba(255, 255, 255, 0.1);
+  }
+
+  .divider span {
+    padding: 0 12px;
+  }
+
   .key-preview {
-    margin-top: 16px;
+    margin-top: 24px;
     padding: 12px;
-    background: #f3f4f6;
-    border-radius: 6px;
+    background: rgba(0, 0, 0, 0.2);
+    border-radius: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.05);
   }
 
   .key-preview .label {
-    font-size: 12px;
-    color: #6b7280;
+    font-size: 11px;
+    color: rgba(255, 255, 255, 0.4);
     display: block;
     margin-bottom: 4px;
   }
 
   .masked-key {
-    font-family: monospace;
-    font-size: 13px;
-    color: #1f2937;
+    font-family: 'SF Mono', 'Menlo', monospace;
+    font-size: 12px;
+    color: rgba(255, 255, 255, 0.8);
     word-break: break-all;
   }
 
-  .about-header {
-    text-align: center;
-    margin-bottom: 16px;
+  /* About Tab */
+  .logo-placeholder {
+    width: 64px;
+    height: 64px;
+    background: linear-gradient(135deg, #6366f1 0%, #a855f7 100%);
+    border-radius: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    font-weight: 700;
+    color: white;
+    margin: 0 auto 16px;
+    box-shadow: 0 0 20px rgba(99, 102, 241, 0.3);
   }
 
   .app-name {
-    font-size: 24px;
+    font-size: 20px;
     font-weight: 600;
     margin: 0 0 4px 0;
-    color: #1f2937;
+    color: white;
   }
 
   .version {
-    font-size: 14px;
-    color: #6b7280;
+    font-size: 12px;
+    color: rgba(255, 255, 255, 0.5);
+    background: rgba(255, 255, 255, 0.1);
+    padding: 2px 8px;
+    border-radius: 12px;
   }
 
   .about-description {
-    text-align: center;
-    color: #4b5563;
-    margin-bottom: 20px;
+    color: rgba(255, 255, 255, 0.6);
+    font-size: 13px;
+    line-height: 1.5;
+    margin: 24px 0;
+    max-width: 240px;
   }
 
   .links {
     display: flex;
     flex-direction: column;
     gap: 12px;
-    margin-bottom: 20px;
+    width: 100%;
   }
 
-  .link {
+  .link-btn {
     display: flex;
     align-items: center;
+    justify-content: center;
     gap: 8px;
-    color: #3b82f6;
+    padding: 10px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 8px;
+    color: white;
     text-decoration: none;
-    font-size: 14px;
+    font-size: 13px;
+    font-weight: 500;
+    transition: all 0.2s;
   }
 
-  .link:hover {
-    text-decoration: underline;
+  .link-btn:hover {
+    background: rgba(255, 255, 255, 0.1);
+    transform: translateY(-1px);
+  }
+
+  .link-btn.secondary {
+    background: transparent;
+    border-color: transparent;
+    color: rgba(255, 255, 255, 0.6);
+  }
+
+  .link-btn.secondary:hover {
+    background: rgba(255, 255, 255, 0.05);
+    color: white;
   }
 
   .link-icon {
-    width: 20px;
-    height: 20px;
+    width: 18px;
+    height: 18px;
   }
 
   .credits {
-    text-align: center;
-    padding-top: 16px;
-    border-top: 1px solid #e5e7eb;
+    margin-top: auto;
+    padding-top: 24px;
+    font-size: 11px;
+    color: rgba(255, 255, 255, 0.3);
   }
 
-  .credits p {
-    margin: 0 0 8px 0;
-    font-size: 14px;
-    color: #6b7280;
+  /* Toast */
+  .toast {
+    position: absolute;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 10px 20px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 500;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    animation: slideUp 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    z-index: 10;
   }
 
-  .disclaimer {
-    font-size: 12px !important;
-    color: #9ca3af !important;
-    line-height: 1.4;
+  @keyframes slideUp {
+    from { transform: translate(-50%, 20px); opacity: 0; }
+    to { transform: translate(-50%, 0); opacity: 1; }
   }
 
-  .message {
-    padding: 12px 20px;
-    font-size: 14px;
-    text-align: center;
+  .toast.success {
+    background: #10b981;
+    color: white;
   }
 
-  .message.success {
-    background: #d1fae5;
-    color: #065f46;
+  .toast.error {
+    background: #ef4444;
+    color: white;
   }
 
-  .message.error {
-    background: #fee2e2;
-    color: #991b1b;
-  }
-
-  @media (prefers-color-scheme: dark) {
-    .settings {
-      background: #1f2937;
-    }
-
-    .header {
-      border-bottom-color: #374151;
-    }
-
-    .title, .setting-label, .app-name {
-      color: #f3f4f6;
-    }
-
-    .close-btn {
-      color: #9ca3af;
-    }
-
-    .close-btn:hover {
-      color: #f3f4f6;
-    }
-
-    .tabs {
-      border-bottom-color: #374151;
-    }
-
-    .tab {
-      color: #9ca3af;
-    }
-
-    .tab:hover {
-      color: #f3f4f6;
-    }
-
-    .select, .input {
-      background: #374151;
-      border-color: #4b5563;
-      color: #f3f4f6;
-    }
-
-    .icon-btn {
-      background: #374151;
-      border-color: #4b5563;
-      color: #f3f4f6;
-    }
-
-    .icon-btn:hover {
-      background: #4b5563;
-    }
-
-    .btn.secondary {
-      background: #374151;
-      border-color: #4b5563;
-      color: #f3f4f6;
-    }
-
-    .btn.secondary:hover:not(:disabled) {
-      background: #4b5563;
-    }
-
-    .key-preview {
-      background: #374151;
-    }
-
-    .masked-key {
-      color: #f3f4f6;
-    }
-
-    .credits {
-      border-top-color: #374151;
-    }
+  .spinner-sm {
+    width: 16px;
+    height: 16px;
+    border: 2px solid rgba(255, 255, 255, 0.3);
+    border-top-color: white;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
   }
 </style>
