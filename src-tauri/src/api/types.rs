@@ -8,30 +8,28 @@ use serde::{Deserialize, Serialize};
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct UsageResponse {
     /// 5-hour rolling usage limit
-    #[serde(rename = "fiveHour")]
-    pub five_hour: LimitUsage,
+    pub five_hour: Option<LimitUsage>,
 
     /// 7-day rolling usage limit (optional - not all plans have this)
-    #[serde(rename = "sevenDay")]
     pub seven_day: Option<LimitUsage>,
 
     /// 7-day Opus-specific limit (optional)
-    #[serde(rename = "sevenDayOpus")]
     pub seven_day_opus: Option<LimitUsage>,
 
     /// 7-day Sonnet-specific limit (optional)
-    #[serde(rename = "sevenDaySonnet")]
     pub seven_day_sonnet: Option<LimitUsage>,
+
+    /// 7-day Cowork limit (optional)
+    pub seven_day_cowork: Option<LimitUsage>,
 }
 
 /// Individual limit usage data
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct LimitUsage {
-    /// Utilization as a decimal (0.0 to 1.0+)
+    /// Utilization as percentage (0.0 to 100.0+)
     pub utilization: f64,
 
     /// ISO 8601 timestamp when this limit resets (optional)
-    #[serde(rename = "resetsAt")]
     pub resets_at: Option<String>,
 }
 

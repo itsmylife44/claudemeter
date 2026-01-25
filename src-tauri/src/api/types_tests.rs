@@ -4,55 +4,57 @@ use serde_json::json;
 #[test]
 fn test_deserialize_usage_response_full() {
     let json = json!({
-        "fiveHour": {
-            "utilization": 0.45,
-            "resetsAt": "2025-01-24T20:00:00Z"
+        "five_hour": {
+            "utilization": 45.0,
+            "resets_at": "2025-01-24T20:00:00Z"
         },
-        "sevenDay": {
-            "utilization": 0.72,
-            "resetsAt": "2025-01-28T00:00:00Z"
+        "seven_day": {
+            "utilization": 72.0,
+            "resets_at": "2025-01-28T00:00:00Z"
         },
-        "sevenDayOpus": {
-            "utilization": 0.30,
-            "resetsAt": "2025-01-28T00:00:00Z"
+        "seven_day_opus": {
+            "utilization": 30.0,
+            "resets_at": "2025-01-28T00:00:00Z"
         },
-        "sevenDaySonnet": {
-            "utilization": 0.85,
-            "resetsAt": "2025-01-28T00:00:00Z"
+        "seven_day_sonnet": {
+            "utilization": 85.0,
+            "resets_at": "2025-01-28T00:00:00Z"
         }
     });
 
     let response: UsageResponse = serde_json::from_value(json).unwrap();
 
-    assert!((response.five_hour.utilization - 0.45).abs() < f64::EPSILON);
+    let five_hour = response.five_hour.unwrap();
+    assert!((five_hour.utilization - 45.0).abs() < f64::EPSILON);
     assert_eq!(
-        response.five_hour.resets_at,
+        five_hour.resets_at,
         Some("2025-01-24T20:00:00Z".to_string())
     );
 
     let seven_day = response.seven_day.unwrap();
-    assert!((seven_day.utilization - 0.72).abs() < f64::EPSILON);
+    assert!((seven_day.utilization - 72.0).abs() < f64::EPSILON);
 
     let opus = response.seven_day_opus.unwrap();
-    assert!((opus.utilization - 0.30).abs() < f64::EPSILON);
+    assert!((opus.utilization - 30.0).abs() < f64::EPSILON);
 
     let sonnet = response.seven_day_sonnet.unwrap();
-    assert!((sonnet.utilization - 0.85).abs() < f64::EPSILON);
+    assert!((sonnet.utilization - 85.0).abs() < f64::EPSILON);
 }
 
 #[test]
 fn test_deserialize_usage_response_minimal() {
     let json = json!({
-        "fiveHour": {
-            "utilization": 0.10,
-            "resetsAt": null
+        "five_hour": {
+            "utilization": 10.0,
+            "resets_at": null
         }
     });
 
     let response: UsageResponse = serde_json::from_value(json).unwrap();
 
-    assert!((response.five_hour.utilization - 0.10).abs() < f64::EPSILON);
-    assert!(response.five_hour.resets_at.is_none());
+    let five_hour = response.five_hour.unwrap();
+    assert!((five_hour.utilization - 10.0).abs() < f64::EPSILON);
+    assert!(five_hour.resets_at.is_none());
     assert!(response.seven_day.is_none());
     assert!(response.seven_day_opus.is_none());
     assert!(response.seven_day_sonnet.is_none());
@@ -61,14 +63,15 @@ fn test_deserialize_usage_response_minimal() {
 #[test]
 fn test_deserialize_usage_response_over_limit() {
     let json = json!({
-        "fiveHour": {
-            "utilization": 1.25,
-            "resetsAt": "2025-01-24T20:00:00Z"
+        "five_hour": {
+            "utilization": 125.0,
+            "resets_at": "2025-01-24T20:00:00Z"
         }
     });
 
     let response: UsageResponse = serde_json::from_value(json).unwrap();
-    assert!((response.five_hour.utilization - 1.25).abs() < f64::EPSILON);
+    let five_hour = response.five_hour.unwrap();
+    assert!((five_hour.utilization - 125.0).abs() < f64::EPSILON);
 }
 
 #[test]
