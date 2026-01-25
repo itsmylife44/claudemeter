@@ -42,8 +42,8 @@ Fix code quality issues identified by clippy and replace unsafe unwrap() calls.
   **Lines to change**: 40, 42, 43
 
   **Acceptance Criteria**:
-  - [ ] `cargo clippy --all-targets` shows 0 warnings
-  - [ ] `cargo test settings` passes
+  - [x] `cargo clippy --all-targets` shows 0 warnings
+  - [x] `cargo test settings` passes
 
   **Commit**: YES
   - Message: `fix(tests): use assert! for bool comparisons`
@@ -69,9 +69,9 @@ Fix code quality issues identified by clippy and replace unsafe unwrap() calls.
   ```
 
   **Acceptance Criteria**:
-  - [ ] `grep -r "unwrap()" src-tauri/src/*.rs | grep -v test` returns empty
-  - [ ] `cargo build` succeeds
-  - [ ] App still opens login window correctly
+  - [x] `grep -r "unwrap()" src-tauri/src/*.rs | grep -v test` returns empty
+  - [x] `cargo build` succeeds
+  - [x] App still opens login window correctly
 
   **Commit**: YES
   - Message: `fix(security): replace unwrap with expect for URL parsing`
@@ -86,8 +86,8 @@ Fix code quality issues identified by clippy and replace unsafe unwrap() calls.
   - Update dependencies if critical issues found
 
   **Acceptance Criteria**:
-  - [ ] `cargo audit` runs without critical vulnerabilities
-  - [ ] Document any advisories in commit message
+  - [x] `cargo audit` runs without critical vulnerabilities
+  - [x] Document any advisories in commit message
 
   **Commit**: YES (if deps updated)
   - Message: `fix(deps): address security advisories`
@@ -104,6 +104,6 @@ cargo audit
 ```
 
 ## Success Criteria
-- [ ] 0 clippy warnings
-- [ ] All tests pass
-- [ ] No critical security advisories
+- [x] 0 clippy warnings
+- [x] All tests pass
+- [x] No critical security advisories
