@@ -78,7 +78,7 @@ Fix code quality issues identified by clippy and replace unsafe unwrap() calls.
 
 ---
 
-- [ ] 3. Run cargo audit
+- [x] 3. Run cargo audit
 
   **What to do**:
   - Run `cargo audit` in src-tauri/
