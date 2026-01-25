@@ -7,22 +7,18 @@ vi.mock('@tauri-apps/api/core', () => ({
     switch (cmd) {
       case 'save_session_key':
         return Promise.resolve();
-      case 'open_login_window':
-        return Promise.resolve();
+      case 'validate_session_key':
+        return Promise.resolve('Test Organization');
       default:
         return Promise.resolve();
     }
   }),
 }));
 
-vi.mock('@tauri-apps/api/event', () => ({
-  listen: vi.fn().mockResolvedValue(() => {}),
-}));
-
 describe('Onboarding', () => {
   it('renders welcome screen on step 1', () => {
     render(Onboarding);
-    expect(screen.getByText('Welcome to Usage4Claude')).toBeInTheDocument();
+    expect(screen.getByText('Welcome to ClaudeMeter')).toBeInTheDocument();
     expect(screen.getByText('Get Started')).toBeInTheDocument();
   });
 
@@ -42,27 +38,19 @@ describe('Onboarding', () => {
     render(Onboarding);
     await fireEvent.click(screen.getByText('Get Started'));
     
-    expect(screen.getByText('Connect Account')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Connect Account' })).toBeInTheDocument();
   });
 
-  it('shows login button on step 2', async () => {
+  it('shows instructions on step 2', async () => {
     render(Onboarding);
     await fireEvent.click(screen.getByText('Get Started'));
     
-    expect(screen.getByText('Sign in with Claude')).toBeInTheDocument();
+    expect(screen.getByText('How to get your Session Key')).toBeInTheDocument();
   });
 
-  it('shows manual entry option on step 2', async () => {
+  it('shows session key input on step 2', async () => {
     render(Onboarding);
     await fireEvent.click(screen.getByText('Get Started'));
-    
-    expect(screen.getByText('Enter session key manually')).toBeInTheDocument();
-  });
-
-  it('shows session key input when expanding manual section', async () => {
-    render(Onboarding);
-    await fireEvent.click(screen.getByText('Get Started'));
-    await fireEvent.click(screen.getByText('Enter session key manually'));
     
     expect(screen.getByPlaceholderText('sk-ant-sid01-...')).toBeInTheDocument();
   });
@@ -72,26 +60,28 @@ describe('Onboarding', () => {
     await fireEvent.click(screen.getByText('Get Started'));
     await fireEvent.click(screen.getByText('Back'));
     
-    expect(screen.getByText('Welcome to Usage4Claude')).toBeInTheDocument();
+    expect(screen.getByText('Welcome to ClaudeMeter')).toBeInTheDocument();
   });
 
   it('validates empty session key', async () => {
     render(Onboarding);
     await fireEvent.click(screen.getByText('Get Started'));
-    await fireEvent.click(screen.getByText('Enter session key manually'));
-    await fireEvent.click(screen.getByText('Save Key'));
     
-    expect(screen.getByText('Please enter your session key')).toBeInTheDocument();
+    const button = screen.getByRole('button', { name: 'Connect Account' });
+    expect(button).toBeDisabled();
   });
 
   it('validates session key format', async () => {
     render(Onboarding);
     await fireEvent.click(screen.getByText('Get Started'));
-    await fireEvent.click(screen.getByText('Enter session key manually'));
     
     const input = screen.getByPlaceholderText('sk-ant-sid01-...');
     await fireEvent.input(input, { target: { value: 'invalid-key' } });
-    await fireEvent.click(screen.getByText('Save Key'));
+    
+    const button = screen.getByRole('button', { name: 'Connect Account' });
+    expect(button).not.toBeDisabled();
+    
+    await fireEvent.click(button);
     
     expect(screen.getByText('Session key should start with "sk-ant-sid"')).toBeInTheDocument();
   });
@@ -99,11 +89,12 @@ describe('Onboarding', () => {
   it('shows success screen on step 3', async () => {
     render(Onboarding);
     await fireEvent.click(screen.getByText('Get Started'));
-    await fireEvent.click(screen.getByText('Enter session key manually'));
     
     const input = screen.getByPlaceholderText('sk-ant-sid01-...');
     await fireEvent.input(input, { target: { value: 'sk-ant-sid01-test-key' } });
-    await fireEvent.click(screen.getByText('Save Key'));
+    
+    const button = screen.getByRole('button', { name: 'Connect Account' });
+    await fireEvent.click(button);
     
     await vi.waitFor(() => {
       expect(screen.getByText("You're All Set!")).toBeInTheDocument();
@@ -115,11 +106,12 @@ describe('Onboarding', () => {
     render(Onboarding, { props: { onComplete } });
     
     await fireEvent.click(screen.getByText('Get Started'));
-    await fireEvent.click(screen.getByText('Enter session key manually'));
     
     const input = screen.getByPlaceholderText('sk-ant-sid01-...');
     await fireEvent.input(input, { target: { value: 'sk-ant-sid01-test-key' } });
-    await fireEvent.click(screen.getByText('Save Key'));
+    
+    const button = screen.getByRole('button', { name: 'Connect Account' });
+    await fireEvent.click(button);
     
     await vi.waitFor(() => {
       expect(screen.getByText('Start Using App')).toBeInTheDocument();

@@ -55,7 +55,7 @@ describe('Settings', () => {
   it('switches to about tab', async () => {
     render(Settings);
     await fireEvent.click(screen.getByText('About'));
-    expect(screen.getByText('Usage4Claude')).toBeInTheDocument();
+    expect(screen.getByText('ClaudeMeter')).toBeInTheDocument();
     expect(screen.getByText('GitHub Repository')).toBeInTheDocument();
   });
 

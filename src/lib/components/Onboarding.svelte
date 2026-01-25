@@ -1,7 +1,5 @@
 <script lang="ts">
   import { invoke } from '@tauri-apps/api/core';
-  import { listen, type UnlistenFn } from '@tauri-apps/api/event';
-  import { onMount, onDestroy } from 'svelte';
 
   interface Props {
     onComplete?: () => void;
@@ -13,42 +11,10 @@
 
   let currentStep = $state<Step>(1);
   let sessionKey = $state('');
+  let showKey = $state(false);
   let validating = $state(false);
-  let loggingIn = $state(false);
   let error = $state<string | null>(null);
   let organizationName = $state<string | null>(null);
-  let unlistenLoginComplete: UnlistenFn | null = null;
-
-  onMount(async () => {
-    unlistenLoginComplete = await listen('login-complete', () => {
-      loggingIn = false;
-      organizationName = 'Your Account';
-      currentStep = 3;
-    });
-  });
-
-  onDestroy(() => {
-    unlistenLoginComplete?.();
-  });
-
-  async function openLoginWindow() {
-    loggingIn = true;
-    error = null;
-    try {
-      await invoke('open_login_window');
-    } catch (e) {
-      error = `Failed to open login: ${e}`;
-      loggingIn = false;
-    }
-  }
-
-  async function openExternalLogin() {
-    try {
-      await invoke('open_external_login');
-    } catch (e) {
-      error = `Failed to open browser: ${e}`;
-    }
-  }
 
   async function validateAndSave() {
     if (!sessionKey.trim()) {
@@ -96,7 +62,7 @@
           <div class="icon">📊</div>
           <div class="icon-glow"></div>
         </div>
-        <h1>Welcome to Usage4Claude</h1>
+        <h1>Welcome to ClaudeMeter</h1>
         <p class="description">
           Monitor your Claude AI usage quotas directly from your menu bar. 
           Stay informed about your limits across all tiers.
@@ -126,57 +92,45 @@
       <div class="step step-2">
         <h1>Connect Account</h1>
         <p class="description">
-          Sign in to access your usage data.
+          Enter your Claude session key to access usage data.
         </p>
 
-        <div class="login-card">
-          <button 
-            class="btn primary login-btn" 
-            onclick={openLoginWindow}
-            disabled={loggingIn}
-          >
-            {#if loggingIn}
-              <div class="spinner-sm"></div>
-              Waiting for login...
-            {:else}
-              Sign in with Claude
-            {/if}
-          </button>
-          <p class="login-hint">Opens a secure login window</p>
-          <button class="link-btn" onclick={openExternalLogin}>
-            Having trouble? Open in Safari
-          </button>
+        <div class="instructions-card">
+          <h3 class="instructions-title">How to get your Session Key</h3>
+          <ol class="instructions-list">
+            <li>Open <a href="https://claude.ai" target="_blank">claude.ai</a> and sign in</li>
+            <li>Press <kbd>F12</kbd> or <kbd>Cmd+Option+I</kbd></li>
+            <li>Go to <strong>Application</strong> → <strong>Cookies</strong></li>
+            <li>Find <code>sessionKey</code> and copy it</li>
+          </ol>
         </div>
 
-        <div class="divider">
-          <span>or enter manually</span>
-        </div>
-
-        <details class="manual-section">
-          <summary>Enter session key manually</summary>
-          <div class="manual-content">
-            <div class="input-group">
-              <input
-                type="password"
-                class="input"
-                placeholder="sk-ant-sid01-..."
-                bind:value={sessionKey}
-              />
-            </div>
-            
-            <div class="help-text">
-              Found in browser cookies (claude.ai).
-            </div>
-
-            <button 
-              class="btn secondary full-width" 
-              onclick={validateAndSave}
-              disabled={validating || !sessionKey.trim()}
-            >
-              {validating ? 'Validating...' : 'Save Key'}
+        <div class="input-group">
+          <div class="key-input-wrapper">
+            <input
+              type={showKey ? 'text' : 'password'}
+              class="input"
+              placeholder="sk-ant-sid01-..."
+              bind:value={sessionKey}
+            />
+            <button class="toggle-btn" onclick={() => showKey = !showKey} type="button">
+              {showKey ? '🙈' : '👁️'}
             </button>
           </div>
-        </details>
+        </div>
+
+        <button 
+          class="btn primary" 
+          onclick={validateAndSave}
+          disabled={validating || !sessionKey.trim()}
+        >
+          {#if validating}
+            <div class="spinner-sm"></div>
+            Validating...
+          {:else}
+            Connect Account
+          {/if}
+        </button>
 
         {#if error}
           <div class="error-msg">{error}</div>
@@ -411,82 +365,88 @@
     height: 18px;
   }
 
-  .login-card {
+  .instructions-card {
+    background: rgba(99, 102, 241, 0.1);
+    border: 1px solid rgba(99, 102, 241, 0.2);
+    border-radius: 12px;
+    padding: 16px;
+    margin-bottom: 20px;
     width: 100%;
-    margin-bottom: 24px;
+    box-sizing: border-box;
   }
 
-  .login-hint {
-    font-size: 11px;
-    color: rgba(255, 255, 255, 0.4);
-    text-align: center;
-    margin-top: 8px;
-  }
-
-  .link-btn {
-    background: none;
-    border: none;
-    color: rgba(255, 255, 255, 0.5);
-    font-size: 12px;
-    cursor: pointer;
-    margin-top: 12px;
-    text-decoration: underline;
-    transition: color 0.2s;
-  }
-
-  .link-btn:hover {
-    color: rgba(255, 255, 255, 0.8);
-  }
-
-  .divider {
-    display: flex;
-    align-items: center;
-    margin: 0 0 24px 0;
-    color: rgba(255, 255, 255, 0.3);
-    font-size: 11px;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-    width: 100%;
-  }
-
-  .divider::before,
-  .divider::after {
-    content: '';
-    flex: 1;
-    height: 1px;
-    background: rgba(255, 255, 255, 0.1);
-  }
-
-  .divider span {
-    padding: 0 12px;
-  }
-
-  .manual-section {
-    width: 100%;
-    margin-bottom: 24px;
-  }
-
-  .manual-section summary {
-    cursor: pointer;
-    color: rgba(255, 255, 255, 0.6);
+  .instructions-title {
     font-size: 13px;
-    padding: 8px;
-    text-align: center;
-    list-style: none;
-    transition: color 0.2s;
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.9);
+    margin: 0 0 12px 0;
   }
 
-  .manual-section summary:hover {
-    color: white;
+  .instructions-list {
+    margin: 0;
+    padding-left: 20px;
+    font-size: 12px;
+    color: rgba(255, 255, 255, 0.7);
+    line-height: 1.8;
   }
 
-  .manual-section summary::-webkit-details-marker {
-    display: none;
+  .instructions-list li {
+    margin-bottom: 4px;
   }
 
-  .manual-content {
-    padding-top: 16px;
-    animation: fadeIn 0.3s ease;
+  .instructions-list a {
+    color: #818cf8;
+    text-decoration: none;
+  }
+
+  .instructions-list a:hover {
+    text-decoration: underline;
+  }
+
+  .instructions-list kbd {
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 4px;
+    padding: 2px 6px;
+    font-family: 'SF Mono', 'Menlo', monospace;
+    font-size: 10px;
+  }
+
+  .instructions-list code {
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 4px;
+    padding: 2px 6px;
+    font-family: 'SF Mono', 'Menlo', monospace;
+    font-size: 10px;
+    color: #a78bfa;
+  }
+
+  .instructions-list strong {
+    color: rgba(255, 255, 255, 0.9);
+  }
+
+  .input-group {
+    width: 100%;
+    margin-bottom: 16px;
+  }
+
+  .key-input-wrapper {
+    display: flex;
+    gap: 8px;
+  }
+
+  .toggle-btn {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 10px;
+    padding: 0 14px;
+    cursor: pointer;
+    font-size: 14px;
+    transition: all 0.2s;
+  }
+
+  .toggle-btn:hover {
+    background: rgba(255, 255, 255, 0.1);
   }
 
   .input {

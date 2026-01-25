@@ -1,8 +1,7 @@
 <script lang="ts">
   import type { AppSettings, SettingsTab } from '$lib/types';
   import { invoke } from '@tauri-apps/api/core';
-  import { listen, type UnlistenFn } from '@tauri-apps/api/event';
-  import { onMount, onDestroy } from 'svelte';
+  import { onMount } from 'svelte';
 
   interface Props {
     onClose?: () => void;
@@ -21,9 +20,7 @@
   let showKey = $state(false);
   let appVersion = $state('0.0.0');
   let saving = $state(false);
-  let loggingIn = $state(false);
   let message = $state<{ type: 'success' | 'error'; text: string } | null>(null);
-  let unlistenLoginComplete: UnlistenFn | null = null;
 
   const refreshIntervalOptions = [
     { value: 60, label: '1 minute' },
@@ -34,17 +31,13 @@
   ];
 
   onMount(async () => {
-    unlistenLoginComplete = await listen('login-complete', async () => {
-      loggingIn = false;
-      const storedKey = await invoke<string | null>('get_stored_session_key');
-      if (storedKey) {
-        sessionKey = storedKey;
-        message = { type: 'success', text: 'Logged in successfully' };
-      }
-    });
-
     try {
-      settings = await invoke('get_settings');
+      const loadedSettings = await invoke<AppSettings>('get_settings');
+      // Ensure numeric types are correct (select values may have been saved as strings)
+      settings = {
+        ...loadedSettings,
+        refresh_interval_seconds: Number(loadedSettings.refresh_interval_seconds),
+      };
       appVersion = await invoke('get_app_version');
       const storedKey = await invoke<string | null>('get_stored_session_key');
       if (storedKey) {
@@ -55,26 +48,16 @@
     }
   });
 
-  onDestroy(() => {
-    unlistenLoginComplete?.();
-  });
-
-  async function openLoginWindow() {
-    loggingIn = true;
-    message = null;
-    try {
-      await invoke('open_login_window');
-    } catch (e) {
-      message = { type: 'error', text: `Failed to open login: ${e}` };
-      loggingIn = false;
-    }
-  }
-
   async function saveSettings() {
     saving = true;
     message = null;
     try {
-      await invoke('save_settings', { settings });
+      // Ensure numeric values are properly typed before saving
+      const settingsToSave: AppSettings = {
+        ...settings,
+        refresh_interval_seconds: Number(settings.refresh_interval_seconds),
+      };
+      await invoke('save_settings', { settings: settingsToSave });
       message = { type: 'success', text: 'Settings saved' };
       setTimeout(() => { message = null; }, 2000);
     } catch (e) {
@@ -215,7 +198,10 @@
                 id="refresh-interval"
                 class="select"
                 bind:value={settings.refresh_interval_seconds}
-                onchange={saveSettings}
+                onchange={(e) => {
+                  settings.refresh_interval_seconds = Number((e.target as HTMLSelectElement).value);
+                  saveSettings();
+                }}
               >
                 {#each refreshIntervalOptions as option}
                   <option value={option.value}>{option.label}</option>
@@ -231,24 +217,14 @@
       </div>
     {:else if activeTab === 'authentication'}
       <div class="tab-content">
-        <div class="login-section">
-          <button 
-            class="btn primary login-btn" 
-            onclick={openLoginWindow}
-            disabled={loggingIn}
-          >
-            {#if loggingIn}
-              <div class="spinner-sm"></div>
-              Waiting...
-            {:else}
-              Sign in with Claude
-            {/if}
-          </button>
-          <p class="login-hint">Opens Claude login in a new window</p>
-        </div>
-
-        <div class="divider">
-          <span>or enter manually</span>
+        <div class="instructions-card">
+          <h3 class="instructions-title">How to get your Session Key</h3>
+          <ol class="instructions-list">
+            <li>Open <a href="https://claude.ai" target="_blank">claude.ai</a> and sign in</li>
+            <li>Press <kbd>F12</kbd> or <kbd>Cmd+Option+I</kbd> to open DevTools</li>
+            <li>Go to <strong>Application</strong> → <strong>Cookies</strong> → <strong>claude.ai</strong></li>
+            <li>Find <code>sessionKey</code> and copy its value</li>
+          </ol>
         </div>
 
         <div class="setting-col">
@@ -265,10 +241,6 @@
               {showKey ? '🙈' : '👁️'}
             </button>
           </div>
-          <p class="setting-description">
-            Found in browser cookies. 
-            <a href="https://github.com/f-is-h/Usage4Claude#getting-your-session-key" target="_blank">Learn more</a>
-          </p>
         </div>
 
         <div class="button-row">
@@ -291,7 +263,7 @@
       <div class="tab-content centered">
         <div class="about-header">
           <div class="logo-placeholder">U4C</div>
-          <h2 class="app-name">Usage4Claude</h2>
+          <h2 class="app-name">ClaudeMeter</h2>
           <span class="version">v{appVersion}</span>
         </div>
 
@@ -300,13 +272,13 @@
         </p>
 
         <div class="links">
-          <a href="https://github.com/f-is-h/Usage4Claude" target="_blank" class="link-btn">
+          <a href="https://github.com/itsmylife44/claudemeter" target="_blank" class="link-btn">
             <svg class="link-icon" viewBox="0 0 24 24" fill="currentColor">
               <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/>
             </svg>
             GitHub Repository
           </a>
-          <a href="https://github.com/f-is-h/Usage4Claude/issues" target="_blank" class="link-btn secondary">
+          <a href="https://github.com/itsmylife44/claudemeter/issues" target="_blank" class="link-btn secondary">
             Report an Issue
           </a>
         </div>
@@ -694,41 +666,62 @@
     cursor: not-allowed;
   }
 
-  .login-section {
-    margin-bottom: 24px;
-    text-align: center;
+  .instructions-card {
+    background: rgba(99, 102, 241, 0.1);
+    border: 1px solid rgba(99, 102, 241, 0.2);
+    border-radius: 10px;
+    padding: 16px;
+    margin-bottom: 20px;
   }
 
-  .login-btn {
-    width: 100%;
+  .instructions-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.9);
+    margin: 0 0 12px 0;
   }
 
-  .login-hint {
-    font-size: 11px;
-    color: rgba(255, 255, 255, 0.4);
-    margin-top: 8px;
+  .instructions-list {
+    margin: 0;
+    padding-left: 20px;
+    font-size: 12px;
+    color: rgba(255, 255, 255, 0.7);
+    line-height: 1.8;
   }
 
-  .divider {
-    display: flex;
-    align-items: center;
-    margin: 24px 0;
-    color: rgba(255, 255, 255, 0.3);
-    font-size: 11px;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
+  .instructions-list li {
+    margin-bottom: 4px;
   }
 
-  .divider::before,
-  .divider::after {
-    content: '';
-    flex: 1;
-    height: 1px;
+  .instructions-list a {
+    color: #6366f1;
+    text-decoration: none;
+  }
+
+  .instructions-list a:hover {
+    text-decoration: underline;
+  }
+
+  .instructions-list kbd {
     background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 4px;
+    padding: 2px 6px;
+    font-family: 'SF Mono', 'Menlo', monospace;
+    font-size: 11px;
   }
 
-  .divider span {
-    padding: 0 12px;
+  .instructions-list code {
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 4px;
+    padding: 2px 6px;
+    font-family: 'SF Mono', 'Menlo', monospace;
+    font-size: 11px;
+    color: #a78bfa;
+  }
+
+  .instructions-list strong {
+    color: rgba(255, 255, 255, 0.9);
   }
 
   .key-preview {

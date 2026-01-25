@@ -1,8 +1,8 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "Usage4Claude",
+  "productName": "ClaudeMeter",
   "version": "0.1.0",
-  "identifier": "com.xspam.usage4claude",
+  "identifier": "com.itsmylife44.claudemeter",
   "build": {
     "beforeDevCommand": "npm run dev",
     "devUrl": "http://localhost:1420",
@@ -14,7 +14,7 @@
     "windows": [
       {
         "label": "main",
-        "title": "Usage4Claude",
+        "title": "ClaudeMeter",
         "width": 440,
         "height": 110,
         "resizable": false,
@@ -83,7 +83,7 @@
   "plugins": {
     "updater": {
       "endpoints": [
-        "https://github.com/f-is-h/Usage4Claude/releases/latest/download/latest.json"
+        "https://github.com/itsmylife44/claudemeter/releases/latest/download/latest.json"
       ],
       "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IEMxRkM2QUJDQzI4MUQyMTQKUldRVTBvSEN2R3I4d2ZpcG1CS1czZDZ1cktuQmRsenpxWTVPNHUzVVA0WXNmY3E2L2JtU01lamcK"
     }

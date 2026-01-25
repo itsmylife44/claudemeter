@@ -1,0 +1,12 @@
+<svg width="300" height="250" xmlns="http://www.w3.org/2000/svg">
+  <rect width="300" height="250" fill="#1e1e2e" rx="12"/>
+  <text x="150" y="30" font-family="system-ui" font-size="14" fill="white" text-anchor="middle" font-weight="600">Usage Overview</text>
+  <circle cx="150" cy="110" r="50" fill="none" stroke="#3f3f5a" stroke-width="8"/>
+  <circle cx="150" cy="110" r="50" fill="none" stroke="#22c55e" stroke-width="8" stroke-dasharray="180 320" transform="rotate(-90 150 110)"/>
+  <text x="150" y="115" font-family="system-ui" font-size="18" fill="white" text-anchor="middle" font-weight="700">56%</text>
+  <text x="150" y="135" font-family="system-ui" font-size="10" fill="#a1a1aa" text-anchor="middle">5-hour limit</text>
+  <rect x="30" y="180" width="240" height="8" fill="#3f3f5a" rx="4"/>
+  <rect x="30" y="180" width="82" height="8" fill="#22c55e" rx="4"/>
+  <text x="30" y="210" font-family="system-ui" font-size="10" fill="#a1a1aa">7-day: 34%</text>
+  <text x="270" y="210" font-family="system-ui" font-size="10" fill="#a1a1aa" text-anchor="end">Resets in 2h</text>
+</svg>

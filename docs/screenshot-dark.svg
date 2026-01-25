@@ -1,0 +1,21 @@
+<svg width="400" height="300" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="bgDark" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#1e1e2e;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#0f0f17;stop-opacity:1" />
+    </linearGradient>
+  </defs>
+  <rect width="400" height="300" fill="url(#bgDark)" rx="12"/>
+  <rect x="20" y="20" width="360" height="40" fill="#6366f1" rx="8"/>
+  <text x="200" y="47" font-family="system-ui" font-size="16" fill="white" text-anchor="middle" font-weight="600">ClaudeMeter</text>
+  <rect x="20" y="80" width="360" height="80" fill="#2a2a3e" rx="8" stroke="#3f3f5a"/>
+  <text x="40" y="110" font-family="system-ui" font-size="12" fill="#a1a1aa">5-Hour Usage</text>
+  <rect x="40" y="120" width="320" height="8" fill="#3f3f5a" rx="4"/>
+  <rect x="40" y="120" width="180" height="8" fill="#22c55e" rx="4"/>
+  <text x="340" y="140" font-family="system-ui" font-size="11" fill="#a1a1aa" text-anchor="end">56%</text>
+  <rect x="20" y="180" width="360" height="80" fill="#2a2a3e" rx="8" stroke="#3f3f5a"/>
+  <text x="40" y="210" font-family="system-ui" font-size="12" fill="#a1a1aa">7-Day Usage</text>
+  <rect x="40" y="220" width="320" height="8" fill="#3f3f5a" rx="4"/>
+  <rect x="40" y="220" width="110" height="8" fill="#22c55e" rx="4"/>
+  <text x="340" y="240" font-family="system-ui" font-size="11" fill="#a1a1aa" text-anchor="end">34%</text>
+</svg>

@@ -1,0 +1,7 @@
+<svg width="300" height="30" xmlns="http://www.w3.org/2000/svg">
+  <rect width="300" height="30" fill="#1e1e2e"/>
+  <rect x="220" y="7" width="70" height="16" fill="#2a2a3e" rx="4"/>
+  <rect x="225" y="10" width="30" height="10" fill="#3f3f5a" rx="2"/>
+  <rect x="225" y="10" width="17" height="10" fill="#22c55e" rx="2"/>
+  <text x="262" y="20" font-family="system-ui" font-size="10" fill="#a1a1aa">56%</text>
+</svg>
