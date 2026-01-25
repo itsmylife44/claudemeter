@@ -28,8 +28,12 @@ vite.config.ts.timestamp-*
 .continue
 .copilot
 
-# Internal docs
-*.md
+# Internal docs (keep README.md)
+AGENT.md
+BLOCKERS.md
+ORCHESTRATION_COMPLETE.md
+QA_CHECKLIST.md
+TERMINATION.md
 
 # Rust
 /src-tauri/target
