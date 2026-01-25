@@ -50,7 +50,7 @@ Fix code quality issues identified by clippy and replace unsafe unwrap() calls.
 
 ---
 
-- [ ] 2. Replace unwrap() with expect() in lib.rs
+- [x] 2. Replace unwrap() with expect() in lib.rs
 
   **What to do**:
   - Line 131: Replace `.parse().unwrap()` with `.parse().expect("Invalid claude.ai URL")`

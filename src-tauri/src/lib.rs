@@ -131,7 +131,7 @@ async fn open_login_window(app: tauri::AppHandle) -> Result<(), String> {
     let builder = WebviewWindowBuilder::new(
         &app,
         "login",
-        tauri::WebviewUrl::External("https://claude.ai/login".parse().unwrap()),
+        tauri::WebviewUrl::External("https://claude.ai/login".parse().expect("Invalid claude.ai URL")),
     )
     .title("Login to Claude")
     .inner_size(900.0, 750.0)
@@ -144,7 +144,7 @@ async fn open_login_window(app: tauri::AppHandle) -> Result<(), String> {
     let builder = WebviewWindowBuilder::new(
         &app,
         "login",
-        tauri::WebviewUrl::External("https://claude.ai/login".parse().unwrap()),
+        tauri::WebviewUrl::External("https://claude.ai/login".parse().expect("Invalid claude.ai URL")),
     )
     .title("Login to Claude")
     .inner_size(900.0, 750.0)
