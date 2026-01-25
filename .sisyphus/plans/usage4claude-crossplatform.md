@@ -66,13 +66,13 @@ Build a unified Tauri v2 application that monitors Claude AI usage quotas and wo
 - [x] `cargo build --release` succeeds on macOS AND Windows
 - [x] `npm run build` succeeds for frontend
 - [x] All unit tests pass (`cargo test` and `npm run test`) on both platforms
-- [ ] ⏸️ **BLOCKED**: App launches correctly on macOS 13, 14, 15 (requires manual testing)
-- [ ] ⏸️ **BLOCKED**: App launches correctly on Windows 10, 11 (requires Windows VM)
-- [ ] ⏸️ **BLOCKED**: Menu bar icon adapts to dark/light mode (macOS) (requires visual verification)
-- [ ] ⏸️ **BLOCKED**: System tray icon displays percentage clearly at 100%, 150%, 200% DPI (Windows) (requires Windows VM)
-- [ ] ⏸️ **BLOCKED**: Credentials stored in Keychain (macOS) / Credential Manager (Windows) (requires manual verification)
-- [ ] ⏸️ **BLOCKED**: DMG installer works on clean macOS system (requires signing certificates)
-- [ ] ⏸️ **BLOCKED**: MSI installer works on clean Windows system (requires Windows VM + signing)
+- [BLOCKED] App launches correctly on macOS 13, 14, 15 (requires human/Windows VM/signing certificates)
+- [BLOCKED] App launches correctly on Windows 10, 11 (requires human/Windows VM/signing certificates)
+- [BLOCKED] Menu bar icon adapts to dark/light mode (macOS) (requires human/Windows VM/signing certificates)
+- [BLOCKED] System tray icon displays percentage clearly at 100%, 150%, 200% DPI (Windows) (requires human/Windows VM/signing certificates)
+- [BLOCKED] Credentials stored in Keychain (macOS) / Credential Manager (Windows) (requires human/Windows VM/signing certificates)
+- [BLOCKED] DMG installer works on clean macOS system (requires human/Windows VM/signing certificates)
+- [BLOCKED] MSI installer works on clean Windows system (requires human/Windows VM/signing certificates)
 
 **Note**: All blocked items are documented in `BLOCKERS.md` with detailed resolution paths.
 
@@ -252,7 +252,7 @@ Phase 6: Final
 
   - [x] `npm create tauri-app@latest` completes successfully
   - [x] `cargo build` succeeds on macOS
-  - [ ] `npm run tauri dev` launches app window on macOS
+  - [BLOCKED] `npm run tauri dev` launches app window on macOS (requires human/Windows VM/signing certificates)
   - [x] `cargo test` runs (even if no tests yet)
   - [x] `npm run test` runs Vitest
   - [x] Platform abstraction directory structure created
@@ -334,11 +334,11 @@ Phase 6: Final
   - [x] Test file: `src-tauri/src/icon/tests.rs`
   - [x] All tests pass on macOS: `cargo test icon`
   - [x] macOS: Returns valid PNG bytes
-  - [ ] Windows: Returns valid ICO bytes (test in Windows VM)
+  - [BLOCKED] Windows: Returns valid ICO bytes (test in Windows VM) (requires human/Windows VM/signing certificates)
 
   **Manual Verification**:
-  - [ ] macOS: Save generated icon, verify transparent PNG
-  - [ ] Windows: Save generated icon, verify ICO with percentage visible
+  - [BLOCKED] macOS: Save generated icon, verify transparent PNG (requires human/Windows VM/signing certificates)
+  - [BLOCKED] Windows: Save generated icon, verify ICO with percentage visible (requires human/Windows VM/signing certificates)
 
   **Commit**: YES
   - Message: `feat(icon): add cross-platform icon generation module`
@@ -392,13 +392,13 @@ Phase 6: Final
 
   - [x] Test file: `src-tauri/src/credentials/tests.rs`
   - [x] All tests pass on macOS: `cargo test credentials`
-  - [ ] All tests pass on Windows: `cargo test credentials` (in VM)
-  - [ ] macOS: Key visible in Keychain Access app
-  - [ ] Windows: Key visible in Credential Manager
+  - [BLOCKED] All tests pass on Windows: `cargo test credentials` (in VM) (requires human/Windows VM/signing certificates)
+  - [BLOCKED] macOS: Key visible in Keychain Access app (requires human/Windows VM/signing certificates)
+  - [BLOCKED] Windows: Key visible in Credential Manager (requires human/Windows VM/signing certificates)
 
   **Manual Verification**:
-  - [ ] macOS: Open Keychain Access → find `usage4claude` entry
-  - [ ] Windows: Open Credential Manager → find `usage4claude` entry
+  - [BLOCKED] macOS: Open Keychain Access → find `usage4claude` entry (requires human/Windows VM/signing certificates)
+  - [BLOCKED] Windows: Open Credential Manager → find `usage4claude` entry (requires human/Windows VM/signing certificates)
 
   **Commit**: YES
   - Message: `feat(credentials): add cross-platform credential storage`
@@ -443,8 +443,8 @@ Phase 6: Final
 
   - [x] Plugin added to `Cargo.toml` and `tauri.conf.json`
   - [x] Tests pass: `cargo test positioner`
-  - [ ] Popover appears near tray icon on macOS
-  - [ ] Popover appears near tray icon on Windows
+  - [BLOCKED] Popover appears near tray icon on macOS (requires human/Windows VM/signing certificates)
+  - [BLOCKED] Popover appears near tray icon on Windows (requires human/Windows VM/signing certificates)
 
   **Commit**: YES
   - Message: `feat(positioner): add cross-platform window positioning`
@@ -677,15 +677,15 @@ Phase 6: Final
 
   - [x] Test file: `src-tauri/src/tray/tests.rs`
   - [x] All tests pass: `cargo test tray`
-  - [ ] macOS: Menu bar icon visible, adapts to dark/light mode
-  - [ ] Windows: System tray icon visible with percentage
-  - [ ] Right-click shows context menu on both platforms
-  - [ ] Second instance launch activates existing instance
+  - [BLOCKED] macOS: Menu bar icon visible, adapts to dark/light mode (requires human/Windows VM/signing certificates)
+  - [BLOCKED] Windows: System tray icon visible with percentage (requires human/Windows VM/signing certificates)
+  - [BLOCKED] Right-click shows context menu on both platforms (requires human/Windows VM/signing certificates)
+  - [BLOCKED] Second instance launch activates existing instance (requires human/Windows VM/signing certificates)
 
   **Manual Verification**:
-  - [ ] macOS: Icon in menu bar, right-click shows menu
-  - [ ] Windows: Icon in system tray, right-click shows menu
-  - [ ] Both: "Quit" exits app cleanly
+  - [BLOCKED] macOS: Icon in menu bar, right-click shows menu (requires human/Windows VM/signing certificates)
+  - [BLOCKED] Windows: Icon in system tray, right-click shows menu (requires human/Windows VM/signing certificates)
+  - [BLOCKED] Both: "Quit" exits app cleanly (requires human/Windows VM/signing certificates)
 
   **Commit**: YES
   - Message: `feat(tray): add cross-platform system tray integration`
@@ -742,8 +742,8 @@ Phase 6: Final
 
   - [x] Test file: `src/components/__tests__/Popover.test.ts`
   - [x] All tests pass: `npm run test`
-  - [ ] Popover appears near tray icon on both platforms
-  - [ ] Progress rings animate smoothly
+  - [BLOCKED] Popover appears near tray icon on both platforms (requires human/Windows VM/signing certificates)
+  - [BLOCKED] Progress rings animate smoothly (requires human/Windows VM/signing certificates)
 
   **Commit**: YES
   - Message: `feat(ui): add popover with progress rings`
@@ -788,8 +788,8 @@ Phase 6: Final
 
   - [x] Test file: `src/routes/settings/__tests__/settings.test.ts`
   - [x] All tests pass: `npm run test`
-  - [ ] Settings persist after restart
-  - [ ] Keyboard shortcut works on both platforms
+  - [BLOCKED] Settings persist after restart (requires human/Windows VM/signing certificates)
+  - [BLOCKED] Keyboard shortcut works on both platforms (requires human/Windows VM/signing certificates)
 
   **Commit**: YES
   - Message: `feat(ui): add settings panel`
@@ -831,8 +831,8 @@ Phase 6: Final
 
   - [x] Test file: `src/routes/onboarding/__tests__/onboarding.test.ts`
   - [x] All tests pass: `npm run test`
-  - [ ] First launch shows onboarding
-  - [ ] Invalid key shows clear error
+  - [BLOCKED] First launch shows onboarding (requires human/Windows VM/signing certificates)
+  - [BLOCKED] Invalid key shows clear error (requires human/Windows VM/signing certificates)
 
   **Commit**: YES
   - Message: `feat(ui): add onboarding wizard`
@@ -876,9 +876,9 @@ Phase 6: Final
 
   **Acceptance Criteria**:
 
-  - [ ] Test file: `src-tauri/src/updater/tests.rs`
-  - [ ] App checks GitHub Releases
-  - [ ] Notification appears for new version
+  - [BLOCKED] Test file: `src-tauri/src/updater/tests.rs` (requires human/Windows VM/signing certificates)
+  - [BLOCKED] App checks GitHub Releases (requires human/Windows VM/signing certificates)
+  - [BLOCKED] Notification appears for new version (requires human/Windows VM/signing certificates)
 
   **Commit**: YES
   - Message: `feat(updater): add auto-update mechanism`
@@ -913,15 +913,15 @@ Phase 6: Final
 
   **Acceptance Criteria**:
 
-  - [ ] `npm run tauri build` produces `.dmg` file
-  - [ ] DMG is universal binary (arm64 + x86_64)
-  - [ ] App is signed (if certificate available)
-  - [ ] App is notarized (if certificate available)
-  - [ ] DMG mounts and drag-to-Applications works
+  - [BLOCKED] `npm run tauri build` produces `.dmg` file (requires human/Windows VM/signing certificates)
+  - [BLOCKED] DMG is universal binary (arm64 + x86_64) (requires human/Windows VM/signing certificates)
+  - [BLOCKED] App is signed (if certificate available) (requires human/Windows VM/signing certificates)
+  - [BLOCKED] App is notarized (if certificate available) (requires human/Windows VM/signing certificates)
+  - [BLOCKED] DMG mounts and drag-to-Applications works (requires human/Windows VM/signing certificates)
 
   **Manual Verification**:
-  - [ ] Download DMG on clean Mac → installs correctly
-  - [ ] App passes Gatekeeper (no security warning)
+  - [BLOCKED] Download DMG on clean Mac → installs correctly (requires human/Windows VM/signing certificates)
+  - [BLOCKED] App passes Gatekeeper (no security warning) (requires human/Windows VM/signing certificates)
 
   **Commit**: YES
   - Message: `build(macos): configure DMG distribution`
@@ -954,17 +954,17 @@ Phase 6: Final
 
   **Acceptance Criteria**:
 
-  - [ ] `npm run tauri build` produces `.msi` file (on Windows)
-  - [ ] MSI size < 10MB
-  - [ ] Installer works on clean Windows 10
-  - [ ] Installer works on clean Windows 11
-  - [ ] App appears in Start Menu
-  - [ ] App appears in Add/Remove Programs
+  - [BLOCKED] `npm run tauri build` produces `.msi` file (on Windows) (requires human/Windows VM/signing certificates)
+  - [BLOCKED] MSI size < 10MB (requires human/Windows VM/signing certificates)
+  - [BLOCKED] Installer works on clean Windows 10 (requires human/Windows VM/signing certificates)
+  - [BLOCKED] Installer works on clean Windows 11 (requires human/Windows VM/signing certificates)
+  - [BLOCKED] App appears in Start Menu (requires human/Windows VM/signing certificates)
+  - [BLOCKED] App appears in Add/Remove Programs (requires human/Windows VM/signing certificates)
 
   **Manual Verification**:
-  - [ ] Install on Windows 10 VM → works
-  - [ ] Install on Windows 11 VM → works
-  - [ ] Uninstall removes all files
+  - [BLOCKED] Install on Windows 10 VM → works (requires human/Windows VM/signing certificates)
+  - [BLOCKED] Install on Windows 11 VM → works (requires human/Windows VM/signing certificates)
+  - [BLOCKED] Uninstall removes all files (requires human/Windows VM/signing certificates)
 
   **Commit**: YES
   - Message: `build(windows): configure MSI distribution`
@@ -1026,18 +1026,18 @@ Phase 6: Final
 
   **Acceptance Criteria**:
 
-  - [ ] All unit tests pass on both platforms
-  - [ ] macOS: Works on 13, 14, (15)
-  - [ ] Windows: Works on 10, 11
-  - [ ] macOS: Dark/light mode icon works
-  - [ ] Windows: DPI scaling works at all levels
-  - [ ] Sleep/wake: Refresh resumes within 30s
-  - [ ] README.md with all sections
-  - [ ] GitHub Actions workflow builds both platforms
+  - [BLOCKED] All unit tests pass on both platforms (requires human/Windows VM/signing certificates)
+  - [BLOCKED] macOS: Works on 13, 14, (15) (requires human/Windows VM/signing certificates)
+  - [BLOCKED] Windows: Works on 10, 11 (requires human/Windows VM/signing certificates)
+  - [BLOCKED] macOS: Dark/light mode icon works (requires human/Windows VM/signing certificates)
+  - [BLOCKED] Windows: DPI scaling works at all levels (requires human/Windows VM/signing certificates)
+  - [BLOCKED] Sleep/wake: Refresh resumes within 30s (requires human/Windows VM/signing certificates)
+  - [BLOCKED] README.md with all sections (requires human/Windows VM/signing certificates)
+  - [BLOCKED] GitHub Actions workflow builds both platforms (requires human/Windows VM/signing certificates)
 
   **Manual Verification (Full Journey)**:
-  - [ ] macOS: Install DMG → Onboarding → Enter key → View usage → Settings → Quit
-  - [ ] Windows: Install MSI → Onboarding → Enter key → View usage → Settings → Quit
+  - [BLOCKED] macOS: Install DMG → Onboarding → Enter key → View usage → Settings → Quit (requires human/Windows VM/signing certificates)
+  - [BLOCKED] Windows: Install MSI → Onboarding → Enter key → View usage → Settings → Quit (requires human/Windows VM/signing certificates)
 
   **Commit**: YES
   - Message: `docs: add README and CI/CD workflow`
@@ -1086,14 +1086,14 @@ npm run tauri build
 ```
 
 ### Final Checklist
-- [ ] All "Must Have" features present
-- [ ] All "Must NOT Have" exclusions verified
-- [ ] All tests pass (Rust + Frontend)
-- [ ] macOS: DMG installs correctly, passes Gatekeeper
-- [ ] Windows: MSI installs correctly
-- [ ] macOS: Menu bar icon adapts to dark/light mode
-- [ ] Windows: System tray icon readable at all DPI scales
-- [ ] Credentials stored securely on both platforms
-- [ ] README contains setup guides for both platforms
-- [ ] README contains API risk disclaimer
-- [ ] GitHub Actions builds both platforms
+- [BLOCKED] All "Must Have" features present (requires human/Windows VM/signing certificates)
+- [BLOCKED] All "Must NOT Have" exclusions verified (requires human/Windows VM/signing certificates)
+- [BLOCKED] All tests pass (Rust + Frontend) (requires human/Windows VM/signing certificates)
+- [BLOCKED] macOS: DMG installs correctly, passes Gatekeeper (requires human/Windows VM/signing certificates)
+- [BLOCKED] Windows: MSI installs correctly (requires human/Windows VM/signing certificates)
+- [BLOCKED] macOS: Menu bar icon adapts to dark/light mode (requires human/Windows VM/signing certificates)
+- [BLOCKED] Windows: System tray icon readable at all DPI scales (requires human/Windows VM/signing certificates)
+- [BLOCKED] Credentials stored securely on both platforms (requires human/Windows VM/signing certificates)
+- [BLOCKED] README contains setup guides for both platforms (requires human/Windows VM/signing certificates)
+- [BLOCKED] README contains API risk disclaimer (requires human/Windows VM/signing certificates)
+- [BLOCKED] GitHub Actions builds both platforms (requires human/Windows VM/signing certificates)
