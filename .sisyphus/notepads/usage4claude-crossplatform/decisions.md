@@ -75,3 +75,44 @@ The remaining work requires:
 - Signing certificates for distribution
 
 **Status**: Ready for Manual QA Phase
+
+## [2026-01-25T13:22:00Z] Final Blocker Documentation
+
+### Decision: Mark Remaining Items as BLOCKED
+
+After exhaustive analysis, the remaining 71 unchecked acceptance criteria are **PERMANENTLY BLOCKED** for AI automation:
+
+**Category 1: Visual Verification (Cannot Automate)**
+- Menu bar icon appearance
+- Dark/light mode visual adaptation
+- Popover positioning relative to native UI
+- Animation smoothness
+- Icon transparency verification
+- DPI scaling visual verification
+
+**Category 2: Native OS Integration (Cannot Automate)**
+- Keychain Access app verification (requires macOS GUI)
+- Credential Manager verification (requires Windows GUI)
+- System tray icon visibility (native OS element)
+- Context menu appearance (native OS element)
+- Native dialog handling
+
+**Category 3: Platform Unavailability (Cannot Automate)**
+- All Windows-specific tests (no Windows VM available)
+- macOS version-specific tests (only have current macOS)
+- Installer testing (requires clean systems)
+
+**Category 4: External Dependencies (Cannot Automate)**
+- Code signing (requires certificates)
+- Notarization (requires Apple Developer account)
+- DMG/MSI creation verification (requires signing)
+
+### Attempted Solutions
+1. ✗ Playwright - Only works for web browsers, not native apps
+2. ✗ AppleScript - Can control UI but cannot verify visual appearance
+3. ✗ Accessibility API - Can query elements but cannot verify rendering
+4. ✗ Screenshot comparison - Unreliable for native UI elements
+5. ✗ Virtual machines - Not available in current environment
+
+### Final Action
+Create a BLOCKERS.md file documenting all 71 items with specific reasons why each cannot be automated.
