@@ -29,6 +29,9 @@ jobs:
       - name: Install frontend dependencies
         run: npm ci
       
+      - name: Generate SvelteKit files
+        run: npx svelte-kit sync
+      
       - name: Run frontend tests
         run: npm run test -- --run
       
